@@ -2270,6 +2270,80 @@ requestAnimationFrame(f);})();
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════
+     S13c · TDO STEP 01 — The flip (quick bridge from personas to setups)
+     Centered "There is no standard." + a line whose two key words swap places:
+     "Make everyone fit the product." -> "Make the product fit everyone."
+════════════════════════════════════════════════════════════════ -->
+<section class="slide dark" id="flip-slide">
+<style>
+.fl-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:52px 72px;gap:44px;}
+.fl-h{font-size:clamp(3.6rem,9vw,9.2rem);font-weight:800;letter-spacing:-.05em;line-height:.95;color:#fff;}
+.fl-rule{width:56px;height:3px;border-radius:2px;background:#6EE7B0;opacity:0;}
+.fl-sw{display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;transform:translateY(12px);}
+.fl-tag{position:relative;height:1.2em;width:9em;font-size:.86rem;font-weight:800;letter-spacing:.16em;}
+.fl-tag span{position:absolute;inset:0;}
+.fl-tag .t2{color:#6EE7B0;opacity:0;}
+.fl-tag .t1{color:rgba(255,255,255,.4);}
+.fl-line{font-size:clamp(1.5rem,2.7vw,2.5rem);font-weight:800;letter-spacing:-.02em;white-space:nowrap;color:rgba(255,255,255,.5);}
+.fl-line span{display:inline-block;white-space:pre;}
+.body.in .fl-rule{animation:fl-in .4s .55s forwards;}
+.body.in .fl-sw{animation:rise .5s .7s cubic-bezier(.22,.61,.36,1) forwards;}
+.fl-on .fl-line{animation:fl-c .5s .4s forwards;}
+.fl-on .fl-w1{animation:fl-a .85s cubic-bezier(.65,0,.35,1) forwards,fl-g .4s .5s forwards;}
+.fl-on .fl-w2{animation:fl-b .85s cubic-bezier(.65,0,.35,1) forwards,fl-g .4s .5s forwards;}
+.fl-on .fl-mid{animation:fl-m .85s cubic-bezier(.65,0,.35,1) forwards;}
+.fl-on .fl-tag .t1{animation:fl-out .3s .1s forwards;}
+.fl-on .fl-tag .t2{animation:fl-in .3s .4s forwards;}
+.fl-sw{cursor:pointer;}
+@keyframes fl-a{50%{transform:translate(calc(var(--fl-a) * .5),-.75em)}100%{transform:translate(var(--fl-a),0)}}
+@keyframes fl-b{50%{transform:translate(calc(var(--fl-b) * .5),.75em)}100%{transform:translate(var(--fl-b),0)}}
+@keyframes fl-m{to{transform:translateX(var(--fl-m))}}
+@keyframes fl-g{to{color:#6EE7B0}}
+@keyframes fl-c{to{color:#fff}}
+@keyframes fl-in{to{opacity:1}}
+@keyframes fl-out{to{opacity:0}}
+</style>
+<div class="body">
+  <div class="fl-wrap">
+    <div class="fl-h">There is no<br><span style="color:#6EE7B0;">standard.</span></div>
+    <div class="fl-rule"></div>
+    <div class="fl-sw">
+      <div class="fl-tag"><span class="t1">BEFORE</span><span class="t2">WITH AI</span></div>
+      <div class="fl-line" id="fl-line"><span>Make </span><span class="fl-w1" id="fl-w1">everyone</span><span class="fl-mid" id="fl-mid"> fit </span><span class="fl-w2" id="fl-w2">the product</span><span>.</span></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  function fit(){
+    var line=document.getElementById('fl-line'),w1=document.getElementById('fl-w1'),w2=document.getElementById('fl-w2'),m=document.getElementById('fl-mid');
+    if(!line||!w1.offsetWidth)return;
+    var a=w1.offsetWidth,b=w2.offsetWidth,f=m.offsetWidth;
+    line.style.setProperty('--fl-a',(b+f)+'px');
+    line.style.setProperty('--fl-b',-(a+f)+'px');
+    line.style.setProperty('--fl-m',(b-a)+'px');
+  }
+  fit();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  window.addEventListener('resize',fit);
+  window.addEventListener('load',fit);
+  // Manual control: on this slide, the first → swaps the words, the next → goes on; ← swaps back.
+  var slide=document.getElementById('flip-slide'),body=slide.querySelector('.body');
+  window.isFlipSlide=function(el){return el===slide;};
+  window.flipStep=function(dir){
+    var on=slide.classList.contains('fl-on');
+    if(dir>0&&!on){fit();slide.classList.add('fl-on');return true;}
+    if(dir<0&&on){slide.classList.remove('fl-on');return true;}
+    return false;
+  };
+  slide.querySelector('.fl-sw').addEventListener('click',function(){slide.classList.toggle('fl-on');});
+  // Reset to BEFORE whenever the slide is left
+  new MutationObserver(function(){if(!body.classList.contains('in'))slide.classList.remove('fl-on');}).observe(body,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
      S14 · TDO STEP 01 — Background & Problem (idx 18)
 ════════════════════════════════════════════════════════════════ -->
 <section class="slide">
@@ -6677,6 +6751,10 @@ document.addEventListener('keydown',e=>{
   if(window.isP21Slide && window.isP21Slide(visibleSlides[idx])){
     if((e.key==='ArrowRight'||e.key==='ArrowDown') && window.p21Step(1))  return;
     if((e.key==='ArrowLeft'||e.key==='ArrowUp')    && window.p21Step(-1)) return;
+  }
+  if(window.isFlipSlide && window.isFlipSlide(visibleSlides[idx])){
+    if((e.key==='ArrowRight'||e.key==='ArrowDown') && window.flipStep(1))  return;
+    if((e.key==='ArrowLeft'||e.key==='ArrowUp')    && window.flipStep(-1)) return;
   }
   if(window.isIterSlide && window.isIterSlide(visibleSlides[idx])){
     if((e.key==='ArrowRight'||e.key==='ArrowDown') && window.iterStep(1))  return;
