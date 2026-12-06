@@ -4,3 +4,6 @@ node_modules/
 .vercel
 scripts/eval-results.md
 .env.local
+
+# Claude round logs and screenshots (local only)
+Claude outputs/

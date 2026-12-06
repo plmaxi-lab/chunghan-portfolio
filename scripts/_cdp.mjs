@@ -12,10 +12,11 @@ export async function launch() {
   const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, '--no-first-run',
     `--user-data-dir=${mkdtempSync(join(tmpdir(), 'cdp-'))}`, 'about:blank'], { stdio: 'ignore' });
   let targets;
-  for (let i = 0; i < 50; i++) {
-    try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (targets.length) break; } catch {}
-    await sleep(100);
+  for (let i = 0; i < 150 && !targets?.length; i++) {
+    try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch {}
+    if (!targets?.length) await sleep(100);
   }
+  if (!targets?.length) { proc.kill(); throw new Error('Chrome did not start within 15s'); }
   const page = targets.find((t) => t.type === 'page');
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
