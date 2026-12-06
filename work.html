@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work · Chung-Han Tsai</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script src="/site/gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>:root { --header: 64px; }</style>
+<link rel="stylesheet" href="/site/header.css">
+<style>
+:root { --gutter: max(48px, calc((100vw - 1600px) / 2)); --d-left: var(--gutter); } /* one gutter for every page: the left panel lines up with the logo */
+@media (max-width: 1099px) { :root { --gutter: 32px; } }
+@media (max-width: 719px) { :root { --gutter: 16px; } }
+:root { --ink: #2A3B47; --muted: #6E7A82; --bg: #F6F4EF; --paper: #FFFFFF; --line: #E2DDD3; --green: #1E9145; --green-2: #3aa463; --soft: #EFF7F1; --index: 340px; --detail: 420px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+
+
+/* ---------- the map: fills the screen; the project list PUSHES it (the map ends where the list begins, the scene re-fits) ---------- */
+:root { --ix-w: 0px; }
+@media (min-width: 1100px) { body:not(.ix-hide) { --ix-w: calc(var(--index) + var(--gutter) - 26px); } }
+@media (min-width: 720px) and (max-width: 1099px) { body.ix-open { --ix-w: min(var(--index), 46vw); } }
+.map { position: fixed; inset: var(--header) var(--ix-w) var(--tabbar) 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+.map.dragging { cursor: grabbing; }
+.world { position: absolute; left: 0; top: 0; width: 1668px; height: 1280px; background: var(--bg); transform-origin: 0 0; will-change: transform; }
+.world img { width: 100%; height: 100%; display: block; mix-blend-mode: multiply; pointer-events: none; -webkit-user-drag: none; }
+/* the live papercraft studio: Chung-Han and Cha Cha walk between the corners. Its floor renders near white, so multiply
+   lays it on the page colour; the edges fade out so the frame never shows */
+.world .studio-live { width: 1668px; height: 1280px; border: 0; display: block; pointer-events: none; mix-blend-mode: multiply; filter: url(#paperWB);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+.veil { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; transition: opacity .4s;
+  -webkit-mask: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), transparent var(--fr, 120px), #000 calc(var(--fr, 120px) * 1.6));
+          mask: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), transparent var(--fr, 120px), #000 calc(var(--fr, 120px) * 1.6)); }
+.map.focus .veil { opacity: .7; }
+.labels { position: absolute; inset: 0; pointer-events: none; }
+
+/* ?bg=muse: a horizontal product line. No pins; objects light up on hover and link to the list */
+body.muse .sub, body.nopins .sub { display: none !important; }
+body.nopins .map { cursor: default; }
+body.v12 .map { background: #FAF6EE; }
+body.muse .map { cursor: default; }
+.spots .spot { fill: transparent; stroke: none; cursor: pointer; pointer-events: all; }
+.spots .ring { fill: none; stroke: var(--green); stroke-width: 4; opacity: 0; transition: opacity .25s; filter: drop-shadow(0 0 10px rgba(30,145,69,.55)); pointer-events: none; }
+.spots .ring.on { opacity: 1; }
+#mzVeil { opacity: 0; transition: opacity .25s; pointer-events: none; }
+#mzVeil.on { opacity: .62; }
+button.ix-row.hl { background: rgba(30,145,69,.08); }
+button.ix-row.hl .num { color: var(--green); }
+/* category pill: number + name */
+.hot { position: absolute; pointer-events: auto; display: flex; align-items: center; gap: 7px; border: 1.5px solid var(--ink); background: var(--paper); border-radius: 30px; padding: 6px 13px 6px 7px; font-weight: 700; font-size: 13.5px; white-space: nowrap; cursor: pointer; transform: translate(-14px, -50%); box-shadow: 0 6px 16px -8px rgba(42,59,71,.4); transition: background .2s, color .2s, opacity .3s; }
+.hot.l { flex-direction: row-reverse; padding: 6px 7px 6px 13px; transform: translate(calc(-100% + 14px), -50%); }
+.hot .n { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--green); color: #fff; font-size: 11px; font-weight: 800; position: relative; }
+.hot .n::before { content: ""; position: absolute; inset: -4px; border-radius: 16px; background: var(--green-2); opacity: .45; animation: ping 2.6s ease-out infinite; z-index: -1; }
+.hot:hover, .hot.on { background: var(--ink); color: #fff; }
+.hot.on .n::before { animation: none; opacity: 0; }
+.map.focus .hot:not(.on) { opacity: 0; pointer-events: none; }
+.hot:focus-visible, .sub:focus-visible { outline: 3px solid var(--green-2); outline-offset: 2px; }
+@keyframes ping { 0% { transform: scale(.7); opacity: .55; } 100% { transform: scale(1.8); opacity: 0; } }
+
+/* project pins, shown only for the open category */
+.sub { position: absolute; pointer-events: auto; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--paper); border-radius: 30px; padding: 4px 11px 4px 4px; font-weight: 700; font-size: 12.5px; white-space: nowrap; cursor: pointer; transform: translate(-12px, -50%) scale(.9); opacity: 0; visibility: hidden; transition: opacity .3s, transform .3s, visibility 0s .3s; box-shadow: 0 6px 14px -8px rgba(42,59,71,.35); }
+.sub i { font-style: normal; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--green); color: var(--green); font-size: 11px; font-weight: 800; }
+.sub.show { opacity: 1; visibility: visible; transform: translate(-12px, -50%); transition-delay: .25s, .25s, 0s; }
+.sub:hover, .sub.on { border-color: var(--ink); }
+.sub.on i { background: var(--green); color: #fff; }
+/* the map shows numbers only; the name slides out on hover, when its list row is hovered, or while the project is open */
+.sub { padding: 4px; gap: 0; }
+.sub .nm { max-width: 0; overflow: hidden; opacity: 0; transition: max-width .25s ease, opacity .2s ease, margin .25s ease; }
+.sub:hover .nm, .sub:focus-visible .nm, .sub.hl .nm, .sub.on .nm { max-width: 260px; opacity: 1; margin: 0 8px 0 6px; }
+.sub.hl { border-color: var(--ink); z-index: 2; }
+/* "you can click these": a soft ring breathes out of every number, staggered so they don't pulse in step */
+.sub i { position: relative; }
+.sub i::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--green); opacity: 0; animation: pinRing 2.8s ease-out infinite; animation-delay: var(--d, 0s); }
+.sub.on i::after, .sub.hl i::after { animation: none; }
+@keyframes pinRing { 0% { transform: scale(.75); opacity: .55; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
+.sub { box-shadow: 0 0 0 3px rgba(255,255,255,.55), 0 6px 14px -8px rgba(42,59,71,.45); }
+.hint b { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .sub i::after { animation: none; } }
+.sub.hl i { background: var(--green); color: #fff; }
+.ix > li > button.hl { background: rgba(42,59,71,.05); }
+
+.tools[hidden] { display: none !important; }
+.tools { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 6px; z-index: 5; transition: left .4s cubic-bezier(.2,.9,.3,1); }
+.tools button { height: 38px; min-width: 38px; padding: 0 12px; border-radius: 19px; border: 1px solid var(--line); background: rgba(255,255,255,.92); font-weight: 700; font-size: 13px; cursor: pointer; }
+.tools button:hover { border-color: var(--ink); }
+.hint { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); font-size: 13px; color: var(--muted); background: rgba(255,255,255,.85); border-radius: 20px; padding: 6px 12px; pointer-events: none; transition: opacity .5s; }
+.hint.gone { opacity: 0; }
+
+/* ---------- shared panel look (after puma.taipei/heart-island, in our green) ---------- */
+:root { --cream: #FBF8F3; --tint: #EEF6F0; --tint-line: #CFE4D6; --card-line: #ECE6DC; --index: 360px; }
+.eyebrow { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--green); }
+
+/* ---------- index: flush on the right edge, cream ---------- */
+.index { position: fixed; z-index: 20; top: var(--header); right: 0; bottom: 0; width: var(--index); background: var(--cream); border-left: 1px solid var(--line); padding: 30px 26px 40px; overflow-y: auto; }
+.index h1 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.ix-meta { color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 8px; }
+.ix-meta b { color: var(--ink); font-weight: 700; }
+.ix { list-style: none; margin: 22px -10px 0; display: flex; flex-direction: column; gap: 4px; }
+.ix > li > button { width: 100%; display: grid; grid-template-columns: 34px 1fr auto; align-items: start; gap: 4px; text-align: left; border: none; background: none; border-left: 3px solid transparent; border-radius: 0 14px 14px 0; padding: 14px 12px 14px 12px; cursor: pointer; }
+.ix > li > button:hover { background: rgba(42,59,71,.04); }
+.ix > li > button.on { background: var(--tint); border-left-color: var(--green); }
+.ix .num { font-size: 15px; font-weight: 800; color: var(--green); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ix b { font-size: 15px; font-weight: 700; line-height: 1.4; }
+.ix small { display: block; font-size: 13px; color: var(--muted); font-weight: 400; margin-top: 2px; line-height: 1.4; }
+.ix .cnt { font-size: 13px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.ix > li > button.on b, .ix > li > button.on .cnt { color: var(--green); }
+.ix-close { display: none; }
+.ix-group { font-size: 12px; font-weight: 700; color: var(--muted); padding: 14px 13px 6px; }
+.ix-group:first-child { padding-top: 0; }
+.ix-row { width: 100%; display: grid; grid-template-columns: 30px 1fr; gap: 4px; text-align: left; border: none; background: none; border-left: 3px solid transparent; border-radius: 0 14px 14px 0; padding: 12px 12px; cursor: pointer; }
+button.ix-row:hover { background: rgba(42,59,71,.04); }
+.ix-row.on { background: var(--tint); border-left-color: var(--green); }
+.ix-row .num { font-size: 13px; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; line-height: 1.55; }
+.ix-row b { display: block; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.ix-row.on b { color: var(--green); }
+.ix-row small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.ix-row p { font-size: 13px; color: #52606A; line-height: 1.5; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ix-row.soon { cursor: default; opacity: .6; }
+/* trial: list without the descriptions, title + meta only (delete this line to bring them back) */
+.ix-row p { display: none; }
+.ix-row { padding-top: 10px; padding-bottom: 10px; }
+.ix-row.soon .num { color: var(--muted); }
+/* the way into the full case study: a card, so it reads as a different place, not one more section */
+.d-case { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; text-decoration: none; color: inherit; border: 1px solid var(--card-line); background: #fff; border-radius: 16px; padding: 14px 16px; cursor: pointer; margin-top: 4px; box-shadow: 0 1px 2px rgba(42,59,71,.04); }
+.d-case span { flex: 1; min-width: 0; }
+.d-case b { display: block; font-size: 14px; font-weight: 700; }
+.d-case small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-case em { font-style: normal; flex: none; background: var(--ink); color: #fff; border-radius: 30px; padding: 8px 14px; font-size: 13px; font-weight: 700; }
+.d-case:hover, .d-case:focus-visible { border-color: var(--ink); }
+/* desktop: the list can be hidden, a pill brings it back */
+@media (min-width: 1100px) {
+  .index { transition: transform .4s cubic-bezier(.2,.9,.3,1), visibility 0s; }
+  body.ix-hide .index { transform: translateX(calc(100% + 40px)); visibility: hidden; transition: transform .4s cubic-bezier(.2,.9,.3,1), visibility 0s .4s; }
+  .index { width: calc(var(--index) + var(--gutter) - 26px); padding-right: var(--gutter); }
+  .index h1 { padding-right: 40px; }
+  .ix-close { display: grid; place-items: center; position: absolute; right: calc(var(--gutter) - 8px); top: 26px; width: 34px; height: 34px; border-radius: 50%; border: none; background: none; color: var(--muted); cursor: pointer; }
+  .ix-close:hover, .ix-close:focus-visible { background: rgba(42,59,71,.07); color: var(--ink); }
+  .ix-close svg { width: 18px; height: 18px; }
+  body.ix-hide .ix-toggle { display: flex; align-items: center; gap: 8px; position: fixed; z-index: 24; right: 16px; bottom: 16px; border: none; background: var(--ink); color: #fff; border-radius: 30px; padding: 12px 18px; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 12px 30px -12px rgba(42,59,71,.6); }
+}
+
+/* ---------- detail: frosted floating card on the left ---------- */
+.detail { position: fixed; z-index: 25; top: calc(var(--header) + 20px); left: var(--d-left); bottom: 20px; width: var(--detail); background: rgba(255,252,248,.9); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); border: 1px solid rgba(255,255,255,.8); border-radius: 28px; box-shadow: 0 30px 70px -30px rgba(42,59,71,.42), 0 2px 10px rgba(42,59,71,.05); overflow-y: auto; transform: translateX(calc(-100% - 60px)); visibility: hidden; transition: transform .4s cubic-bezier(.2,.9,.3,1), visibility 0s .4s; }
+.detail.open { transform: none; visibility: visible; transition-delay: 0s; }
+body.has-detail .tools { left: calc(var(--d-left) + var(--detail) + 16px); }
+.d-in { padding: 24px 24px 24px; display: flex; flex-direction: column; gap: 14px; }
+.d-head { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; }
+.d-ico { width: 48px; height: 48px; border-radius: 14px; background: var(--tint); display: grid; place-items: center; color: var(--green); font-size: 15px; font-weight: 800; letter-spacing: -.02em; overflow: hidden; }
+.d-title .eyebrow { display: block; margin-bottom: 5px; }
+.d-title h2 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.d-close { align-self: start; flex: none; width: 34px; height: 34px; border-radius: 50%; border: none; background: none; font-size: 15px; color: var(--ink); cursor: pointer; }
+.d-close:hover, .d-close:focus-visible { background: rgba(42,59,71,.07); }
+.d-back { border: none; background: none; font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; padding: 0; width: fit-content; }
+.d-back:hover { color: var(--ink); }
+.d-quote { border-left: 3px solid var(--green); background: linear-gradient(90deg, var(--tint), rgba(238,246,240,0)); border-radius: 0 12px 12px 0; padding: 14px 16px; font-size: 15px; line-height: 1.65; color: var(--ink); }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.pills span { font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 30px; border: 1.5px solid var(--card-line); background: #fff; color: #46545E; }
+.pills span.ai { border-color: var(--tint-line); background: var(--tint); color: var(--green); }
+.d-label { font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--muted); margin-top: 8px; }
+.rows { display: flex; flex-direction: column; gap: 10px; }
+.row { display: grid; grid-template-columns: 10px 1fr auto auto; gap: 12px; align-items: center; text-align: left; border: 1px solid var(--card-line); border-radius: 14px; padding: 15px 16px; background: #fff; cursor: pointer; box-shadow: 0 1px 2px rgba(42,59,71,.04); }
+.row:hover, .row:focus-visible { border-color: var(--green); }
+.row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.row b { font-size: 15px; font-weight: 700; }
+.row small { font-size: 13px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.row em { font-style: normal; color: var(--muted); font-size: 15px; }
+.row.soon { cursor: default; }
+.row.soon .dot { background: var(--line); }
+.row.soon b { color: var(--muted); }
+.row.soon:hover { border-color: var(--card-line); }
+/* thumbnail: a framed tile, the screenshot sits inside uncropped (no rounded corners on the UI itself) */
+:root { --thumb-bg: #EDE9E1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --thumb-bg: #2E3A43; } }
+:root[data-theme="dark"] { --thumb-bg: #2E3A43; }
+.thumb { width: 96px; height: 76px; flex: none; border-radius: 16px; background: var(--thumb-bg); padding: 8px; display: grid; place-items: center; }
+.thumb img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.thumb.icon { background: var(--tint); font-size: 36px; }
+.thumb.spot { padding: 0; background-color: #F6F4EF; background-image: var(--studio-img, url(/site/img/desk-paper.png?v=3)); background-repeat: no-repeat; background-blend-mode: multiply; border: 1px solid var(--card-line); }
+.d-head.item { align-items: start; }
+.d-role { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.d-head.item .d-title { align-self: center; }
+.d-head.item .d-title h2 { font-size: 20px; letter-spacing: -.01em; line-height: 1.25; text-wrap: balance; }
+.pills span.cat { display: inline-flex; align-items: center; gap: 7px; border-color: var(--tint-line); background: var(--tint); color: var(--green); }
+.pills span.cat i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.pills span.where { background: var(--ink); border-color: var(--ink); color: #fff; }
+.d-sec { display: flex; flex-direction: column; gap: 8px; }
+/* rhythm: header + pills read as one block, then a clear break before the content */
+.d-head.item + .pills { margin-top: -2px; }
+.pills + .d-sec { margin-top: 10px; }
+.d-case { margin-top: 10px; }
+.d-sec .d-label { margin-top: 0; }
+/* section labels: sans caps in green, so they never read as body text */
+.d-sec .d-label { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+.d-sec + .d-sec { margin-top: 8px; }
+.d-text { font-size: 14px; line-height: 1.55; color: var(--ink); }
+.d-text b { font-weight: 700; background: linear-gradient(transparent 58%, #CDEBD6 58%); padding: 0 1px; }
+.pts, .outs { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.pts li, .outs li { display: grid; grid-template-columns: 8px 1fr; gap: 10px; align-items: baseline; font-size: 14px; line-height: 1.5; }
+.pts { gap: 6px; }
+.pts .dot, .outs .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); transform: translateY(-1px); }
+.outs { gap: 6px; padding-left: 2px; }
+.outs .dot { width: 6px; height: 6px; background: var(--muted); }
+.outs b { color: var(--green); font-weight: 800; }
+.metric { padding: 2px 0; }
+.metric b { display: block; font-size: 24px; font-weight: 800; color: var(--green); letter-spacing: -.02em; line-height: 1.2; }
+.metric span { font-size: 13px; color: var(--muted); }
+.cta { border: none; background: var(--ink); color: #fff; border-radius: 30px; padding: 10px 18px; font-weight: 700; font-size: 14px; cursor: pointer; width: fit-content; text-decoration: none; margin-top: 4px; }
+.cta:hover { background: #1c2a33; }
+
+.ix-toggle { display: none; }
+.reader-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 80; background: transparent; opacity: 0; }
+.reader-frame.in { opacity: 1; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 12px; padding: 10px 16px; font-size: 13.5px; z-index: 60; }
+
+/* ---------- tablet: index becomes a button ---------- */
+@media (max-width: 1099px) {
+  .index { width: min(var(--index), 46vw); transform: translateX(calc(100% + 40px)); visibility: hidden; transition: transform .4s cubic-bezier(.2,.9,.3,1), visibility 0s .4s; z-index: 26; }
+  body.ix-open .index { transform: none; visibility: visible; transition-delay: 0s; }
+  .ix-close { display: block; position: absolute; right: 16px; top: 18px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--paper); cursor: pointer; }
+  .ix-toggle { display: flex; align-items: center; gap: 8px; position: fixed; z-index: 24; right: 16px; bottom: 16px; border: none; background: var(--ink); color: #fff; border-radius: 30px; padding: 12px 18px; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 12px 30px -12px rgba(42,59,71,.6); }
+}
+/* ---------- phone: both panels are bottom sheets ---------- */
+@media (max-width: 719px) {
+  .views { display: none; }
+  .index, .detail { left: 0; right: 0; bottom: var(--tabbar); top: auto; width: auto; max-height: 64dvh; border-radius: 22px 22px 0 0; border: none; border-top: 1px solid var(--line); padding-top: 0; transform: translateY(105%); box-shadow: 0 -20px 60px -20px rgba(0,0,0,.3); }
+  .index { padding: 0 18px 24px; }
+  .index::before, .detail::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 10px auto 14px; }
+  body.ix-open .index, .detail.open { transform: none; }
+  .ix-close { top: 22px; }
+  .d-in { padding: 4px 18px 28px; }
+  .tools { bottom: auto; top: 12px; left: 12px; }
+  body.has-detail .tools { left: 12px; }
+  .tools button { height: 34px; min-width: 34px; font-size: 12.5px; }
+  .ix-toggle { left: 50%; right: auto; bottom: calc(var(--tabbar) + 14px); transform: translateX(-50%); }
+  body.has-detail .ix-toggle { display: none; }
+  .hot { font-size: 12px; padding: 5px 10px 5px 5px; }
+  .hot .n { min-width: 20px; height: 20px; font-size: 10px; }
+  .hint { bottom: 72px; }
+}
+/* ---------- phone, simpler: no dragging. The studio is a full-width picture (numbers on it, the two of them still
+   walking), the projects are a plain list under it, and a tap on either opens the brief as a sheet ---------- */
+@media (max-width: 719px) {
+  html, body { height: auto; overflow: auto; }
+  .map { position: relative; inset: auto; margin-top: var(--header); cursor: default; touch-action: pan-y; }
+  .index { position: static; transform: none !important; visibility: visible !important; max-height: none; border-radius: 0; box-shadow: none; border-top: 1px solid var(--line); padding: 20px 18px calc(var(--tabbar) + 28px); z-index: auto; }
+  .index::before { display: none; }
+  .ix-close, .ix-toggle, .hint { display: none !important; }
+  .index .ix-meta { display: none; }
+  .sub .nm { display: none; }
+  .sub { padding: 2px; } .sub i { width: 18px; height: 18px; font-size: 10px; }
+  .detail { z-index: 40; }
+  /* v12: the factory is a strip you swipe sideways; the world's scaled width sets the scroll length */
+  body.v12 .map { overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; }
+  body.v12 .map::-webkit-scrollbar { display: none; }
+  body.v12 .map::after { content: "Swipe sideways along the line \2192"; position: sticky; left: 0; display: block; width: 100vw; text-align: center; font-size: 12px; color: var(--muted); padding-top: calc(var(--strip-h, 260px) - 15px); font-size: 11px; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hot .n::before { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="mark"></span>Chung-Han Tsai</a>
+  <nav class="views" aria-label="Views"><a href="/work.html" data-nav="work" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 21 8 12 13 3 8z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Work</a><a href="/app.html?view=timeline" data-nav="timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16"/><circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="12" r="2.5"/></svg>Experience</a><a href="/app.html?view=principles" data-nav="principles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Principles</a></nav>
+  <div class="actions">
+    <a class="link" href="mailto:plmaxi@gmail.com?subject=Hi%20Chung-Han">Contact</a>
+    <button class="chip-btn" id="askBtn" type="button"><img src="/site/img/chacha-head.png" alt=""><span class="lbl">Ask Cha Cha</span></button>
+  </div>
+</header>
+
+<main class="map" id="map" aria-label="Studio map. Drag to look around.">
+  <div class="world" id="world">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="paperWB" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.10 0 0 0 0  0 1.15 0 0 0  0 0 1.29 0 0  0 0 0 1 0"/></filter></svg>
+    <div class="studio-live" aria-hidden="true"></div>
+  </div>
+  <div class="veil" id="veil"></div>
+  <div class="labels" id="labels"></div>
+  <div class="tools" hidden><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zAll">Show all</button></div>
+  <p class="hint" id="hint"><b>Tap a number</b> to see the project</p>
+</main>
+
+<aside class="index" id="index" aria-label="All work">
+  <button class="ix-close" id="ixClose" aria-label="Close list">✕</button>
+  <h1>The work</h1>
+  <p class="ix-meta">Pick a project, or drag the studio to look around.</p>
+  <ol class="ix" id="ix"></ol>
+</aside>
+<aside class="detail" id="detail" aria-live="polite"><div class="d-in" id="dIn"></div></aside>
+<button class="ix-toggle" id="ixToggle" type="button">☰ All work</button>
+<nav class="tabbar" aria-label="Views"><a href="/work.html" data-nav="work" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 21 8 12 13 3 8z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Work</a><a href="/app.html?view=timeline" data-nav="timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16"/><circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="12" r="2.5"/></svg>Experience</a><a href="/app.html?view=principles" data-nav="principles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Principles</a></nav>
+
+<script>
+(function () {
+  const BG = { flat: 'flat', stage: 'stage', line: 'line', line2d: 'line2d', factory: 'factory', muse: 'muse', strip: 'strip', v12: 'v12' }[new URLSearchParams(location.search).get('bg')] || 'v12';
+  const W = BG === 'stage' ? 2600 : BG === 'muse' ? 2000 : BG === 'strip' ? 4200 : BG === 'v12' ? 2640 : 1668, H = BG === 'stage' ? 1100 : BG === 'muse' ? 1125 : BG === 'strip' ? 1000 : BG === 'v12' ? 520 : 1280; // world size in px; x / y below are % of it
+  const ITEMS = {
+    udo:   { title: 'Unified Data Observability', one: 'Pivoting from an unexecutable vision to something that shipped.', num: '120+ weekly users', sub: 'shipped in 3 months instead of 6+', img: '/assets/udo-thumbnail.png', tags: ['JTBD', 'Framework first'], x: 40, y: 38, period: '2024', role: 'Leadership · Strategy & roadmap', where: "Splunk", method: "JTBD research", problem: "Easy troubleshooting was users' <b>#1 unmet need</b>, but the first idea, a live topology map, stalled at scale.", how: ["Used JTBD research to find real needs, and escalated blockers to leadership.", "Built a monitoring framework and reset the roadmap with partners."], out: ["<b>120+</b> weekly users", "Shipped in <b>3 months</b>, not 6+"] },
+    onb:   { title: 'Topology-Driven Onboarding', one: 'Cutting time-to-value from months to minutes with AI-guided setup.', num: '15 customers', sub: 'validated, demoed at .conf 2025', img: '/assets/ks-onboarding.png', tags: ['Trust in AI'], ai: true, x: 82, y: 15, period: '2025', role: 'Lead Designer · Time to value', where: "Splunk", method: "AI", problem: "Customers waited <b>45+ days</b> to see value from a new data source, unsure which setup fit.", how: ["Designed for the AI: start from the output, work back to the prompt.", "Tested chatbot vs. canvas concepts with 15 customers."], out: ["Validated with <b>15</b> customers", "Shipped <b>Q3 2026</b>"] },
+    pm:    { title: 'Process Mining UX', one: 'Turning a bypassed page into a report that showed value on first load.', num: 'ROI before close', sub: 'led to a license purchase', img: '/assets/sbf-finalmock.png', tags: ['Research over opinion'], x: 14, y: 76, period: '2020', role: 'Lead Designer · Proving ROI', where: "Splunk", method: "Workshop research", problem: "Analysts skipped the dashboard page. It showed <b>nothing useful</b> on first load.", how: ["Evaluated the design, then swapped flexible dashboards for pre-built reports.", "Delivered a bottleneck report that flags abnormal steps."], out: ["Proved <b>ROI</b> before close", "Won a <b>license</b> from a major e-retailer"] },
+    uda:   { title: 'Unified Data Acquisition', one: 'One framework for every cloud data source, so new sources ship fast.', num: '13-minute setup', sub: 'down from days or weeks, 400+ customers', img: '/assets/uda-cloudwatch.png', tags: ['Framework first'], x: 33, y: 26, period: '2022–2023', role: 'Leadership · Framework', where: "Splunk", method: "Framework first", problem: "100+ cloud data flows were built in silos. Each new source took <b>days or weeks</b> to set up.", how: ["One familiar setup journey, with help docs built into the app.", "A framework that keeps every source consistent, in words as well as visuals."], out: ["<b>13-minute</b> average setup", "<b>400+</b> customers with active data", "New connectors in <b>1.5 months</b>, not 6"] },
+    hitl:  { title: 'Human-in-the-loop AI', one: 'Each round of testing made the AI more useful and easier to trust.', num: 'Shipped Q1 2026', sub: 'Auto Field Extraction on "assertive AI"', img: '/assets/hitl-thumbnail.svg', tags: ['Trust in AI', 'Research over opinion'], ai: true, x: 60, y: 32, period: '2025', role: 'Leadership · AI patterns', where: "Splunk", method: "AI", problem: "Splunk needed AI that customers would <b>trust enough to adopt</b> on production data, from processing to troubleshooting.", how: ["Pivoted from extracting fields to the outcomes users care about.", "\"Assertive AI\": the AI explains and recommends, the human decides."], out: ["Positive feedback at <b>.conf 2025</b>", "Shipped <b>Q1 2026</b>"] },
+    tff:   { title: 'TFF Filler', one: 'A Claude Code tool that fills the permit forms for Teappo events.', num: 'Hours → minutes', sub: 'built with Claude Code, shared on Substack', icon: '🍵', tags: ['Claude Code'], ai: true, link: 'https://chunghantsai.substack.com/p/introducing-tff-filler', x: 28, y: 54, period: '', role: 'Solo builder · Efficiency', where: "Side project", method: "Claude Code", problem: "Every large regulated event needs a permit form, <b>filled by hand</b> with mostly the same details.", how: ["Cut a too-big first try down to one simple flow: upload, then edit what it detects.", "Fixed OCR and signature bugs with targeted tests."], out: ["Paperwork from <b>hours to minutes</b>"] },
+    folio: { title: 'This portfolio', one: 'Cha Cha, the studio and the 100-answer bank, all built with Claude Code.', num: '100 answers', sub: 'no AI calls, written by hand', icon: '🐶', tags: ['Claude Code'], ai: true, x: 53, y: 71, period: '', role: 'Solo builder · Quick & memorable', where: "Side project", method: "Claude Code", problem: "A portfolio is a lot to read. Hiring teams want <b>quick answers</b>.", how: ["A studio to look around, with Cha Cha as the guide.", "100 answers written by hand, no AI calls."], out: ["<b>100</b> hand-written answers", "<b>$0</b> AI cost per visitor"] },
+    vibe:  { title: 'Vibe coding notes', one: 'How a design leader prototypes daily with Claude Code.', soon: true, x: 87, y: 39 },
+  };
+  // ?bg=flat: the flat-illustration studio (img/studio-flat.svg + flat-actors.js) instead of the papercraft one
+  if (BG === 'flat') {
+    const FLAT = { udo: [66, 16], onb: [75, 32], uda: [43, 19], hitl: [52, 42], pm: [22, 42], tff: [26, 51], folio: [38, 79], vibe: [88, 66] };   // on each object's corner, clear of its words
+    for (const [k, [x, y]] of Object.entries(FLAT)) { ITEMS[k].x = x; ITEMS[k].y = y; delete ITEMS[k].cx; delete ITEMS[k].cy; }
+    document.documentElement.style.setProperty('--studio-img', 'url(/site/img/studio-flat.svg)');
+    const live = document.querySelector('.studio-live');
+    const img = document.createElement('img'); img.src = 'img/studio-flat.svg'; img.alt = 'A flat illustrated studio with one corner per project';
+    img.style.mixBlendMode = 'normal';
+    const actors = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    actors.setAttribute('viewBox', '0 0 1668 1280'); actors.setAttribute('aria-hidden', 'true');
+    actors.style.cssText = 'position:absolute;left:0;top:0;width:1668px;height:1280px;pointer-events:none';
+    live.replaceWith(img); img.after(actors);
+    import('/site/flat-actors.js').then((m) => m.mountActors(actors));
+  }
+  // ?bg=line: the studio as an architect's white model (line-scene.js), drawn live with the two of us depth-sorted in it
+  if (BG === 'line') {
+    const LINE = { udo: [69.8, 22.8], onb: [54.5, 11.2], uda: [36.2, 47.7], hitl: [60.1, 34.2], pm: [32.4, 21.2], tff: [19.8, 47.2], folio: [58.8, 63.6], vibe: [71.3, 55.4] };
+    for (const [k, [x, y]] of Object.entries(LINE)) { ITEMS[k].x = x; ITEMS[k].y = y; delete ITEMS[k].cx; delete ITEMS[k].cy; }
+    document.documentElement.style.setProperty('--studio-img', 'url(/site/img/studio-line.svg)');
+    const live = document.querySelector('.studio-live');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 1668 1280'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'A white architectural model of the studio, one corner per project');
+    svg.style.cssText = 'position:absolute;left:0;top:0;width:1668px;height:1280px;pointer-events:none';
+    live.replaceWith(svg);
+    import('/site/line-scene.js').then((m) => m.mountLine(svg));
+  }
+  // ?bg=line2d: the same white model seen from the front (line2d-scene.js)
+  if (BG === 'line2d') {
+    const L2 = { udo: [55.6, 19.9], onb: [29.5, 19.3], uda: [24.6, 53.0], hitl: [43.3, 40.2], pm: [7.7, 19.3], tff: [11.8, 65.0], folio: [70.0, 58.4], vibe: [76.9, 48.9] };
+    for (const [k, [x, y]] of Object.entries(L2)) { ITEMS[k].x = x; ITEMS[k].y = y; delete ITEMS[k].cx; delete ITEMS[k].cy; }
+    document.documentElement.style.setProperty('--studio-img', 'url(/site/img/studio-line2d.svg)');
+    const live = document.querySelector('.studio-live');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 1668 1280'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'A white architectural model of the studio seen from the front, one corner per project');
+    svg.style.cssText = 'position:absolute;left:0;top:0;width:1668px;height:1280px;pointer-events:none';
+    live.replaceWith(svg);
+    import('/site/line2d-scene.js').then((m) => m.mountLine2d(svg));
+  }
+  // ?bg=factory: the work as a data factory, in the line language of presentation slide 4 (factory-scene.js)
+  if (BG === 'factory') {
+    const FX = { udo: [5.4, 26.6], onb: [17.3, 37.0], uda: [33.6, 38.0], pm: [51.5, 37.3], hitl: [66.0, 38.4], tff: [81.5, 31.6], folio: [81.5, 45.7], vibe: [81.5, 59.8] };
+    for (const [k, [x, y]] of Object.entries(FX)) { ITEMS[k].x = x; ITEMS[k].y = y; delete ITEMS[k].cx; delete ITEMS[k].cy; }
+    document.documentElement.style.setProperty('--studio-img', 'url(/site/img/studio-factory.svg)');
+    const live = document.querySelector('.studio-live');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 1668 1280'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'A data factory: four Splunk projects as stations on one belt under a health check, handing off to three side projects');
+    svg.style.cssText = 'position:absolute;left:0;top:0;width:1668px;height:1280px;pointer-events:none';
+    live.replaceWith(svg);
+    import('/site/factory-scene.js').then((m) => m.mountFactory(svg));
+  }
+  // ?bg=muse: the Muse-drawn product line as one long strip you scroll sideways; hover an object to light it (and its row)
+  const SPOTS = {};
+  if (BG === 'muse') {
+    document.body.classList.add('muse');
+    // hit areas in image px (2000 x 1125); a project can own more than one shape
+    const R = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
+    Object.assign(SPOTS, {
+      udo: R(80, 55, 1820, 160),
+      onb: R(70, 400, 215, 245),
+      uda: 'M405 210H810V310H505V635H330V280H405Z',
+      hitl: R(510, 320, 325, 320),
+      pm: R(855, 340, 300, 285),
+      tff: R(1440, 375, 235, 270) + R(355, 830, 200, 180),
+      folio: R(1680, 270, 225, 375) + R(1320, 870, 255, 175),
+    });
+    const C = { udo: [49.5, 12.0], onb: [8.9, 46.2], uda: [28.5, 37.3], hitl: [33.6, 42.7], pm: [50.3, 42.7], tff: [77.9, 45.1], folio: [89.5, 40.4], vibe: [66.8, 51.6] };
+    for (const [k, [x, y]] of Object.entries(C)) { ITEMS[k].x = x; ITEMS[k].y = y; delete ITEMS[k].cx; delete ITEMS[k].cy; }
+    document.documentElement.style.setProperty('--studio-img', 'url(/site/img/factory-muse.webp)');
+    const world = document.getElementById('world'); world.style.width = W + 'px'; world.style.height = H + 'px';
+    const live = document.querySelector('.studio-live');
+    const img = document.createElement('img'); img.src = 'img/factory-muse.webp'; img.alt = 'A data product line: each machine on the belt is one project';
+    img.style.mixBlendMode = 'normal';
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.classList.add('spots');
+    svg.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none`;
+    svg.innerHTML = `<defs><mask id="mz"><rect width="${W}" height="${H}" fill="#fff"/><path id="mzHole" fill="#000"/></mask></defs>
+      <rect id="mzVeil" width="${W}" height="${H}" fill="#F6F4EF" mask="url(#mz)"/>
+      ${Object.entries(SPOTS).map(([k, d]) => `<path class="ring" data-ring="${k}" d="${d}"/>`).join('')}
+      ${Object.entries(SPOTS).map(([k, d]) => `<path class="spot" data-spot="${k}" d="${d}"/>`).join('')}`;
+    live.replaceWith(img); img.after(svg);
+    document.getElementById('hint').innerHTML = '<b>Scroll sideways</b>, point at a machine';
+  }
+  // ?bg=strip: one long, quiet product line drawn in code (strip-scene.js); no pins, ~3 machines per screen
+  let strip = null;
+  const SPOTX = { onb: 420, uda: 880, pm: 1340, hitl: 1800, udo: 2300, tff: 3250, folio: 3650, vibe: 4000 };   // mirrors strip-scene.js
+  if (BG === 'strip') {
+    document.body.classList.add('nopins');
+    for (const [k, x] of Object.entries(SPOTX)) { ITEMS[k].x = x / W * 100; ITEMS[k].y = 48; delete ITEMS[k].cx; delete ITEMS[k].cy; }
+    document.documentElement.style.setProperty('--studio-img', 'url(/site/img/studio-strip.svg)');
+    const world = document.getElementById('world'); world.style.width = W + 'px'; world.style.height = H + 'px';
+    const live = document.querySelector('.studio-live');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'A product line: each machine is one project. Point at a machine to see which.');
+    svg.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px`;
+    live.replaceWith(svg);
+    import('/site/strip-scene.js').then((m) => {
+      strip = m.mountStrip(svg, { onHover: (key) => rowLight(key), onPick: (key) => { if (!drag || !drag.moved) openItem(key); } });
+      if (active) strip.select(active);
+    });
+    document.getElementById('hint').innerHTML = '<b>Scroll sideways</b>, point at a machine';
+  }
+  // ?bg=v12: Muse's polished wide factory (factory-v12.js), animated per station; same list <-> scene linking as strip
+  if (BG === 'v12') {
+    document.body.classList.add('nopins', 'v12');
+    const V12 = { uda: 175, onb: 665, udo: 1215, hitl: 1440, pm: 1830, tff: 2180, folio: 2470, vibe: 2600 };   // mirrors STATIONS in factory-v12.js
+    for (const [k, x] of Object.entries(V12)) { ITEMS[k].x = x / W * 100; ITEMS[k].y = 55; delete ITEMS[k].cx; delete ITEMS[k].cy; }
+    document.documentElement.style.setProperty('--studio-img', 'url(/site/img/studio-v12.svg)');
+    const world = document.getElementById('world'); world.style.width = W + 'px'; world.style.height = H + 'px';
+    const live = document.querySelector('.studio-live');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', 'A data factory: seven stations on one belt, one per project');
+    svg.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px`;
+    live.replaceWith(svg);
+    import('/site/factory-v12.js').then((m) => {
+      strip = m.mountFactoryV12(svg, { onHover: (key) => rowLight(key), onPick: (key) => { if (!drag || !drag.moved) openItem(key); } });
+      if (active) strip.select(active);
+    });
+    document.getElementById('hint').innerHTML = '<b>Scroll sideways</b>, point at a station';
+  }
+  // ?bg=stage: the 2D papercraft stage, one long room you pan left and right
+  if (BG === 'stage') {
+    const STAGE = { pm: [270, 560], tff: [780, 650], uda: [620, 330], udo: [1150, 300], hitl: [1260, 560], onb: [1790, 520], folio: [1010, 930], vibe: [2330, 680] };
+    for (const [k, [x, y]] of Object.entries(STAGE)) { ITEMS[k].x = x / W * 100; ITEMS[k].y = y / H * 100; delete ITEMS[k].cx; delete ITEMS[k].cy; }
+    document.getElementById('world').style.width = W + 'px'; document.getElementById('world').style.height = H + 'px';
+    document.documentElement.style.setProperty('--studio-img', 'url(/site/img/studio-stage.png)');
+    const live = document.querySelector('.studio-live');
+    const fr = document.createElement('iframe'); fr.src = 'papercraft/stage/index.html'; fr.title = 'Chung-Han and Cha Cha walking around a paper studio';
+    fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.style.cssText = `width:${W}px;height:${H}px;border:0;display:block;pointer-events:none`;
+    live.replaceWith(fr);
+  }
+  // the list, in order: Splunk work first, then side projects
+  // v12: the list follows the line, so each number matches its station badge (01 Acquire ... 07 This site)
+  const GROUPS = BG === 'v12' ? [['At Splunk', ['uda', 'onb', 'udo', 'hitl', 'pm']], ['Side projects', ['tff', 'folio', 'vibe']]]
+    : [['At Splunk', ['udo', 'onb', 'uda', 'hitl', 'pm']], ['Side projects', ['tff', 'folio', 'vibe']]];
+  const ORDER = GROUPS.flatMap((g) => g[1]);
+  const $ = (id) => document.getElementById(id);
+  const index = $('index'), map = $('map'), world = $('world'), labels = $('labels'), veil = $('veil'), detail = $('detail'), dIn = $('dIn');
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const desk = () => innerWidth >= 1100, phone = () => innerWidth < 720;
+  let tx = 0, ty = 0, k = 1, active = null, anim = 0, focusSpot = null;
+
+  /* ---------- camera ---------- */
+  // the part of the map not covered by floating panels
+  function view() {
+    const r = map.getBoundingClientRect();
+    let x0 = 0, x1 = r.width, y0 = 0, y1 = r.height;
+    if (detail.classList.contains('open')) { if (phone()) y1 = r.height * .38; else x0 = detail.offsetLeft + detail.offsetWidth + 16; }
+    return { x0, x1, y0, y1, w: r.width, h: r.height };
+  }
+  // phones start zoomed in (the map is meant to be dragged); bigger screens show everything
+  // No zoom: the studio always COVERS the map area (the part the list doesn't take), so the page colour never shows
+  // around it. The only control is dragging along the side that overflows; picking a project pans to it.
+  function area() { const r = map.getBoundingClientRect(); return { w: r.width, h: r.height }; }   // the list pushes the map, so the map IS the free area
+  // v12: how much of the line fits across the free area, between ~620 world px (narrow: tablet with the list open) and 1050 (wide)
+  const V12SPAN = (w) => Math.min(1050, Math.max(620, w * 1.1));
+  // v12 on a phone: a sideways strip of fixed, readable height that you swipe (native scroll), not the whole line squeezed to the width
+  const PHONE_H = () => Math.round(Math.min(300, Math.max(220, innerHeight * 0.36)));
+  const fitK = () => { const a = area(); return BG === 'v12' && !phone() ? Math.min(a.h / H, a.w / V12SPAN(a.w)) : phone() ? (BG === 'v12' ? PHONE_H() / H : map.clientWidth / W) : Math.max(a.w / W, a.h / H); };
+  const minK = fitK, maxK = fitK;
+  function clamp() {
+    const a = area(); k = fitK();
+    if (phone()) { tx = 0; ty = 0; return; }
+    tx = Math.min(0, Math.max(a.w - W * k, tx));
+    ty = H * k < a.h ? (a.h - H * k) / 2 : Math.min(0, Math.max(a.h - H * k, ty));
+  }
+  function render() {
+    map.style.height = phone() ? (BG === 'v12' ? PHONE_H() : Math.round(H * map.clientWidth / W)) + 'px' : ''; if (phone() && BG === 'v12') map.style.setProperty('--strip-h', PHONE_H() + 'px');
+    world.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
+    if (focusSpot) { veil.style.setProperty('--fx', (tx + focusSpot.x / 100 * W * k) + 'px'); veil.style.setProperty('--fy', (ty + focusSpot.y / 100 * H * k) + 'px'); veil.style.setProperty('--fr', (focusSpot.r / 100 * W * k) + 'px'); }
+    labels.querySelectorAll('[data-x]').forEach((el) => { el.style.left = (tx + el.dataset.x / 100 * W * k) + 'px'; el.style.top = (ty + el.dataset.y / 100 * H * k) + 'px'; });
+  }
+  // move so (px, py) in world % sits in the middle of the free area
+  function fly(px, py, kk, ms = 650) {
+    const v = view(); kk = Math.min(maxK(), Math.max(minK(), kk));
+    if (phone()) { k = fitK(); tx = 0; ty = 0; render(); return; }
+    const a = area(), to = [(v.x0 + v.x1) / 2 - px / 100 * W * kk, (v.y0 + v.y1) / 2 - py / 100 * H * kk, kk];
+    to[0] = Math.min(0, Math.max(a.w - W * kk, to[0])); to[1] = H * kk < a.h ? (a.h - H * kk) / 2 : Math.min(0, Math.max(a.h - H * kk, to[1]));
+    cancelAnimationFrame(anim);
+    if (reduce || !ms) { [tx, ty, k] = to; clamp(); render(); return; }
+    const from = [tx, ty, k], t0 = performance.now();
+    const step = (t) => { const p = Math.min(1, (t - t0) / ms), e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+      [tx, ty, k] = from.map((a, i) => a + (to[i] - a) * e); render(); if (p < 1) anim = requestAnimationFrame(step); else { clamp(); render(); } };
+    anim = requestAnimationFrame(step);
+  }
+  const showAll = (ms) => phone() ? fly(60, 48, fitK(), ms) : BG === 'muse' || BG === 'strip' || BG === 'v12' ? fly(0, 50, fitK(), ms) : fly(50, BG === 'line' ? 38 : 50, fitK(), ms);   // the white model keeps its wall tops in view; the empty front corner is what gets cropped
+  function zoomAt(f, cx, cy) {
+    return;   // zoom is off
+    const nk = Math.min(maxK(), Math.max(minK(), k * f)); if (nk === k) return;
+    tx = cx - (cx - tx) * nk / k; ty = cy - (cy - ty) * nk / k; k = nk; clamp(); render();
+  }
+
+  /* ---------- drag / wheel ---------- */
+  let drag = null;
+  const hint = $('hint'), hideHint = () => hint.classList.add('gone');
+  map.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    if (phone()) return;
+    cancelAnimationFrame(anim); drag = { x: e.clientX, y: e.clientY, tx, ty, moved: false };
+    drag.id = e.pointerId; // capture only once it turns into a drag, so a plain click still reaches the station under the cursor
+  });
+  map.addEventListener('pointermove', (e) => {
+    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; hideHint(); try { map.setPointerCapture(drag.id); } catch (er) {} map.classList.add('dragging'); }
+    if (!drag.moved) return;
+    tx = drag.tx + dx; ty = drag.ty + dy; clamp(); render();
+  });
+  const endDrag = (e) => { if (drag && !drag.moved && active && !phone() && !(e && e.target.closest && e.target.closest('.station, .spots, .sub'))) close(); drag = null; map.classList.remove('dragging'); };
+  map.addEventListener('pointerup', endDrag); map.addEventListener('pointercancel', endDrag);
+  map.addEventListener('wheel', (e) => {
+    if (phone()) return;
+    e.preventDefault(); cancelAnimationFrame(anim); hideHint();
+    const r = map.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) return; else if (false) zoomAt(Math.exp(-Math.max(-30, Math.min(30, e.deltaY)) * .01), e.clientX - r.left, e.clientY - r.top);
+    else if (BG === 'muse' || BG === 'strip' || BG === 'v12') { tx -= e.deltaX + e.deltaY; clamp(); render(); }
+    else { tx -= e.deltaX; ty -= e.deltaY; clamp(); render(); }
+  }, { passive: false });
+  const center = () => { const v = view(); return [(v.x0 + v.x1) / 2, (v.y0 + v.y1) / 2]; };
+  $('zIn').onclick = () => zoomAt(1.35, ...center());
+  $('zOut').onclick = () => zoomAt(1 / 1.35, ...center());
+  $('zAll').onclick = () => { if (active) close(); else showAll(); };
+
+  /* ---------- strip: the list row and its machine light together; the line moves only on scroll or click ---------- */
+  function rowLight(key) { ix.querySelectorAll('.ix-row[data-key]').forEach((el) => el.classList.toggle('hl', el.dataset.key === key)); }
+  function rowHover(key, on) {
+    if (BG !== 'strip' && BG !== 'v12') return;
+    if (strip) strip.highlight(on ? key : null);
+    // the line stays put on hover; it only moves when the visitor scrolls or clicks a row
+  }
+  /* ---------- muse: light one object, dim the rest ---------- */
+  let hlKey = null;
+  function light(key) {
+    if (BG !== 'muse') return;
+    const k2 = key || active; if (k2 === hlKey) return; hlKey = k2;
+    const d = k2 && SPOTS[k2];
+    document.getElementById('mzHole').setAttribute('d', d || '');
+    document.getElementById('mzVeil').classList.toggle('on', !!d);
+    document.querySelectorAll('.spots .ring').forEach((r) => r.classList.toggle('on', r.dataset.ring === k2));
+    ix.querySelectorAll('.ix-row[data-key]').forEach((el) => el.classList.toggle('hl', el.dataset.key === key));
+  }
+  if (BG === 'muse') document.querySelectorAll('.spots .spot').forEach((sp) => {
+    const key = sp.dataset.spot;
+    sp.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') light(key); });
+    sp.addEventListener('pointerleave', () => light(null));
+    sp.addEventListener('click', () => { if (!drag || !drag.moved) openItem(key); });
+  });
+
+  /* ---------- labels + index ---------- */
+  const ix = $('ix');
+  let n = 0;
+  GROUPS.forEach(([name, keys]) => {
+    const h = document.createElement('li'); h.className = 'ix-group'; h.textContent = name; ix.append(h);
+    keys.forEach((key) => { const it = ITEMS[key]; const li = document.createElement('li');
+      if (it.soon) { li.innerHTML = `<div class="ix-row soon"><span class="num">··</span><span><b>${esc(it.title)}</b><small>Coming soon</small><p>${esc(it.one)}</p></span></div>`; ix.append(li); return; }
+      it.n = ++n;
+      const b = document.createElement('button');
+      const p = document.createElement('button'); p.type = 'button'; p.className = 'sub show'; p.dataset.key = key; p.dataset.x = it.x; p.dataset.y = it.y;
+      p.style.setProperty('--d', `${(it.n * 0.35) % 2.8}s`);
+      p.innerHTML = `<i>${it.n}</i><span class="nm">${esc(it.title)}</span>`; p.setAttribute('aria-label', `${it.n}. ${it.title}`); p.onclick = () => openItem(key); labels.append(p);
+      // desktop: hovering a pin lights its row in the list, hovering a row lights (and names) its pin
+      const link = (on) => { p.classList.toggle('hl', on); b.classList.toggle('hl', on); light(on ? key : null); rowHover(key, on); };
+      p.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') link(true); }); p.addEventListener('pointerleave', () => link(false));
+      b.type = 'button'; b.className = 'ix-row'; b.dataset.key = key;
+      const STEP = { uda: 'Acquire', onb: 'Connect', udo: 'Observe', hitl: 'Approve', pm: 'Analyze', tff: 'Output', folio: 'This Site' };
+      const meta = BG === 'v12' && STEP[key] ? `${STEP[key]} · ${it.role}` : it.role; // v12: the station's step first, then the role
+      b.innerHTML = `<span class="num">${String(it.n).padStart(2, '0')}</span><span><b>${esc(it.title)}</b><small>${esc(meta)}</small><p>${esc(it.one)}</p></span>`;
+      b.onclick = () => { document.body.classList.remove('ix-open'); openItem(key); }; li.append(b); ix.append(li);
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') link(true); }); b.addEventListener('pointerleave', () => link(false)); });
+  });
+  // desktop: hide/show the list (remembered per browser); tablet/phone: open/close the sheet
+  const HIDE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16M8 10l2 2-2 2"/></svg>';
+  function setHide(on, anim = true) {
+    document.body.classList.toggle('ix-hide', on);
+    try { localStorage.setItem('ixHide', on ? '1' : '0'); } catch (e) {}
+    refit(anim ? 650 : 0);
+  }
+  function ixIcon() { const c = $('ixClose'); if (desk()) { c.innerHTML = HIDE_ICON; c.setAttribute('aria-label', 'Hide list'); c.title = 'Hide list'; } else { c.textContent = '✕'; c.setAttribute('aria-label', 'Close list'); c.title = ''; } }
+  try { if (localStorage.getItem('ixHide') === '1') document.body.classList.add('ix-hide'); } catch (e) {}
+  ixIcon();
+  const setOpen = (on) => { document.body.classList.toggle('ix-open', on); if (!phone()) refit(650); };   // tablet: the list pushes the map
+  $('ixToggle').onclick = () => desk() ? setHide(false) : setOpen(true);
+  $('ixClose').onclick = () => desk() ? setHide(true) : setOpen(false);
+
+  /* ---------- open / close ---------- */
+  function mark(key) {
+    const it = key ? ITEMS[key] : null;
+    map.classList.toggle('focus', !!it && BG !== 'muse'); hlKey = undefined; light(null); if (strip) strip.select(key || null);
+    focusSpot = it ? { x: it.x + 4, y: it.y, r: 8 } : null; render();
+    labels.querySelectorAll('.sub').forEach((el) => el.classList.toggle('on', el.dataset.key === key));
+    ix.querySelectorAll('.ix-row[data-key]').forEach((el) => el.classList.toggle('on', el.dataset.key === key));
+  }
+  function show(html) {
+    dIn.innerHTML = html; $('dClose').onclick = close;
+    const cta = $('dCta'); if (cta) cta.onclick = () => readCase(cta.dataset.key);
+    detail.classList.add('open'); document.body.classList.add('has-detail'); detail.scrollTop = 0;
+  }
+  // the panel is the short brief (problem, approach, outcome). The case study opens on its overview: the real screenshot, role and timeline.
+  function openItem(key) {
+    const it = ITEMS[key]; active = key; mark(key); hideHint();
+    const tags = `<span class="where">${esc(it.where)}</span>${it.method ? `<span class="${it.method === 'AI' ? 'ai' : ''}">${esc(it.method)}</span>` : ''}`;
+    const list = (a) => a.map((t) => `<li><span class="dot"></span><span>${t}</span></li>`).join('');
+    const more = it.link ? `<a class="d-case" href="${it.link}" target="_blank" rel="noopener"><span><b>Full write-up</b><small>The build story, on Substack</small></span><em>Read ↗</em></a>`
+      : CASE[key] == null ? '' : `<button class="d-case" id="dCta" type="button" data-key="${key}"><span><b>Full case study</b><small>5 chapters, research to final designs</small></span><em>Read →</em></button>`;
+    show(`<div class="d-head item">${spotThumb(it)}<div class="d-title"><h2>${esc(it.title)}</h2><small class="d-role">${esc(it.role)}</small></div><button class="d-close" id="dClose" aria-label="Close">✕</button></div>
+      <div class="pills">${tags}</div>
+      <div class="d-sec"><div class="d-label">Problem</div><p class="d-text">${it.problem}</p></div>
+      <div class="d-sec"><div class="d-label">Approach</div><ul class="pts">${list(it.how.map(esc))}</ul></div>
+      <div class="d-sec"><div class="d-label">Outcome</div><ul class="outs">${list(it.out)}</ul></div>${more}`);
+    if (BG === 'strip' || BG === 'v12') fly(it.x, 50, fitK()); else flyPin(it, fitK());
+  }
+  // a crop of the studio, centred on the project's corner (cx/cy pick a nicer subject when the pin sits on an edge)
+  function spotThumb(it) {
+    const z = .28, w = 96, h = 76, cx = it.cx ?? it.x, cy = it.cy ?? it.y;
+    return `<div class="thumb spot" aria-hidden="true" style="background-size:${W * z}px ${H * z}px;background-position:${w / 2 - cx / 100 * W * z}px ${h / 2 - cy / 100 * H * z}px"></div>`;
+  }
+  // pins hang to the right of their point, so aim ~110px right of it
+  function flyPin(it, kk, ms) { kk = Math.min(maxK(), Math.max(minK(), kk)); fly(it.x + 110 / (W * kk) * 100, it.y, kk, ms); }
+  function close() {
+    active = null; mark(null); detail.classList.remove('open'); document.body.classList.remove('has-detail');
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('ix-open')) setOpen(false); else if (active) close(); } });
+
+  // the live site's 5-step reader, loaded on top; the map stays as it was underneath
+  const CASE = { udo: 0, onb: 1, hitl: 2, uda: 3, pm: 4 };
+  let readerFrame = null;
+  function readCase(key) {
+    if (readerFrame) return;
+    readerFrame = document.createElement('iframe'); readerFrame.className = 'reader-frame'; readerFrame.title = 'Case study';
+    readerFrame.src = '/reader.html?case=' + CASE[key];
+    readerFrame.onload = () => { readerFrame.classList.add('in'); readerFrame.focus(); };
+    document.body.append(readerFrame);
+  }
+  addEventListener('message', (e) => { if (e.data === 'reader-closed' && readerFrame) { readerFrame.remove(); readerFrame = null; $('dCta')?.focus(); } });
+  function toast(msg) { let t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.append(t); } t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
+
+  function refit(ms) { if (active) flyPin(ITEMS[active], k, ms); else showAll(ms); }
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { ixIcon(); refit(0); }, 120); });
+  showAll(0);
+  // say "these are clickable": names slide out one after another on arrival, then now and then one pin says its name
+  {
+    const pins = [...labels.querySelectorAll('.sub')], quiet = () => phone() || active || document.body.classList.contains('ix-open') || pins.some((p) => p.matches(':hover'));
+    const wave = () => { if (!reduce) pins.forEach((p, i) => { setTimeout(() => { if (!quiet()) p.classList.add('hl'); }, 600 + i * 260); setTimeout(() => p.classList.remove('hl'), 600 + i * 260 + 1300); }); };
+    if (document.readyState === 'complete') wave(); else addEventListener('load', wave, { once: true });   // after the studio has loaded, so nobody misses it
+    let n = 0;
+    if (!reduce) setInterval(() => { if (quiet() || document.hidden) return; const p = pins[n++ % pins.length]; p.classList.add('hl'); setTimeout(() => { if (!p.matches(':hover')) p.classList.remove('hl'); }, 1800); }, 6500);
+  }
+  window.__w = { openItem, close, showAll, state: () => ({ tx, ty, k }) };
+  // ?open=<key>: start with that project open (the comparison page uses it so both panels show)
+  { const k0 = new URLSearchParams(location.search).get('open'); if (k0 && ITEMS[k0] && !ITEMS[k0].soon) setTimeout(() => openItem(k0), 300); }
+})();
+</script>
+<script type="module" src="/site/chacha-chat.js"></script>
+</body>
+</html>
