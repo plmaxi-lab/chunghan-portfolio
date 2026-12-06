@@ -146,18 +146,19 @@ a { color: inherit; }
 .end-center .p-b { margin-left: 0; margin-right: 0; }
 .endcta { display: flex; gap: 12px; justify-content: flex-start; margin-top: 26px; }
 /* Summary page: the deck's closing Outcome animation + its one-line caption */
-.r-end.sum .page-in { max-width: 1160px; }
 .sum-h { margin-top: 0; }
 .sum-art { margin-top: 18px; width: 100%; aspect-ratio: 1310 / 560; }
 .sum-art svg { display: block; width: 100%; height: 100%; }
-.sum-cap { font-size: .95rem; color: #6E7A82; line-height: 1.55; margin-top: 12px; max-width: 40em; }
-.sugg-section { width: 340px; flex-shrink: 0; display: flex; flex-direction: column; border-left: 1.5px solid #E8E6E0; padding-left: 48px; }
+.sum-cap { font-size: .875rem; color: #6E7A82; line-height: 1.55; margin-top: 12px; }
+/* Summary: the More work column is a bit narrower than the other end pages, so the animation and its caption get the width (caption on one line) */
+@media (min-width: 721px) { .r-end.sum .end-center { padding-right: 36px; } .r-end.sum .sugg-section { width: 280px; padding-left: 36px; } }
+.sugg-section { width: 340px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; border-left: 1.5px solid #E8E6E0; padding-left: 48px; }
 .sugg-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #9AA3AD; margin-bottom: 12px; }
-.sugg-card { flex: 1; cursor: pointer; border-radius: 14px; overflow: hidden; background: #F5F4EF; border: 1.5px solid #E8E6E0; transition: transform .18s, box-shadow .18s; display: flex; margin-bottom: 24px; }
+.sugg-card { cursor: pointer; border-radius: 14px; overflow: hidden; background: #F5F4EF; border: 1.5px solid #E8E6E0; transition: transform .18s, box-shadow .18s; display: flex; flex-direction: column; margin-bottom: 20px; }
 .sugg-card:last-child { margin-bottom: 0; }
 .sugg-card:hover { transform: translateX(4px); box-shadow: 0 10px 22px -10px rgba(20,28,36,.18); }
-.sugg-thumb { width: 116px; flex-shrink: 0; overflow: hidden; background: #E8E6E0; }
-.sugg-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sugg-thumb { width: 100%; aspect-ratio: 16 / 9; flex-shrink: 0; overflow: hidden; background: #E8E6E0; border-bottom: 1.5px solid #E8E6E0; }
+.sugg-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
 .sugg-info { padding: 15px 16px; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .sugg-meta { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9AA3AD; margin-bottom: 6px; }
 .sugg-title { font-size: 14.5px; font-weight: 700; color: #2A3B47; line-height: 1.35; }
@@ -305,6 +306,10 @@ a { color: inherit; }
   .endcta { flex-direction: column; gap: 10px; }
   .endcta .btn, .endcta .btn.soft { text-align: center; }
   .sugg-section { width: 100%; border-left: none; padding-left: 0; border-top: 1.5px solid #E8E6E0; padding-top: 20px; }
+  /* phone: compact rows again, a small screenshot beside the title */
+  .sugg-card { flex-direction: row; margin-bottom: 12px; }
+  .sugg-thumb { width: 112px; aspect-ratio: auto; border-bottom: none; border-right: 1.5px solid #E8E6E0; }
+  .sugg-thumb img { object-position: left top; }
 }
 /* ===== Hero illustration animations ===== */
 .hero-art svg { width: 100%; height: auto; display: block; overflow: visible; }
