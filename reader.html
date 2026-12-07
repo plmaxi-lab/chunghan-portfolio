@@ -1939,6 +1939,8 @@ function pageEval(c) {
 }
 // last page: the deck's closing Outcome animation for this project, with its caption underneath
 var SUMMARY_KIND = { "Unified Data Observability": "udo", "Topology-Driven Onboarding": "go", "Human-in-the-loop AI": "hitl", "Unified Data Acquisition": "uda", "Process Mining UX": "bf" };
+// Summary title: the case one-liner, or a shorter line where the one-liner would wrap (the cover keeps the full one)
+var SUMMARY_TITLE = { "Process Mining UX": "From a bypassed page to value on first load.", "Topology-Driven Onboarding": "From months to minutes with AI-guided setup." };
 function pageSummary(c, caseIdx) {
   var picks = [(caseIdx + 1) % CASES.length, (caseIdx + 2) % CASES.length];
   var suggCards = picks.map(function(pi) {
@@ -1955,7 +1957,7 @@ function pageSummary(c, caseIdx) {
   return '<div class="page r-end sum"><div class="page-in">' +
     '<div class="end-center">' +
     '<div class="p-meta">Summary</div>' +
-    '<div class="p-h sum-h">' + c.teaser + '</div>' +
+    '<div class="p-h sum-h">' + (SUMMARY_TITLE[c.title] || c.teaser) + '</div>' +
     (art ? '<div class="sum-art">' + art.svg + '</div><p class="shot-cap sum-cap">' + art.cap + '</p>' : '') +
     '<div class="endcta"><a class="btn" href="mailto:hello@chunghan.work">Email Chung-Han</a>' +
     '<button class="btn soft" data-close>Back to work</button></div>' +
