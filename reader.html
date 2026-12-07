@@ -119,7 +119,7 @@ a { color: inherit; }
 .r-track-area { flex: 1; overflow: hidden; }
 .r-track { display: flex; height: 100%; transition: transform .5s cubic-bezier(.62,0,.2,1); }
 .page { min-width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 24px 32px; }
-.page-in { max-width: 1010px; margin: 0 auto; width: 100%; }
+.page-in { max-width: 1056px; margin: 0 auto; width: 100%; }   /* = .r-bar / .r-nav inner width: content lines up with the buttons and the dots */
 .p-meta { font-size: 14px; font-weight: 700; color: #1E9145; }
 .p-h { font-size: clamp(1.6rem, 3.3vw, 2.5rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.12; margin-top: 9px; }
 .p-b { font-size: 1.05rem; color: #6E7A82; margin-top: 11px; max-width: 30em; }
@@ -141,7 +141,7 @@ a { color: inherit; }
 .statcard { background: #1A1A1A; border-radius: 14px; padding: 22px 26px; }
 .statcard b { display: block; font-size: 2.4rem; font-weight: 700; color: #fff; line-height: 1; letter-spacing: -.03em; }
 .statcard span { display: block; font-size: 13px; color: rgba(255,255,255,.62); margin-top: 9px; }
-.r-end .page-in { max-width: 1010px; display: flex; align-items: stretch; gap: 0; }
+.r-end .page-in { max-width: 1056px; display: flex; align-items: stretch; gap: 0; }
 .end-center { flex: 1; text-align: left; display: flex; flex-direction: column; justify-content: center; padding-right: 52px; }
 .end-center .p-b { margin-left: 0; margin-right: 0; }
 .endcta { display: flex; gap: 12px; justify-content: flex-start; margin-top: 26px; }
@@ -149,7 +149,7 @@ a { color: inherit; }
 .sum-h { margin-top: 0; }
 .sum-art { margin-top: 18px; width: 100%; aspect-ratio: 1310 / 560; }
 .sum-art svg { display: block; width: 100%; height: 100%; }
-.sum-cap { font-size: .875rem; color: #6E7A82; line-height: 1.55; margin-top: 12px; }
+.sum-cap { margin-top: 10px; }
 /* Summary: the More work column is a bit narrower than the other end pages, so the animation and its caption get the width (caption on one line) */
 @media (min-width: 721px) { .r-end.sum .end-center { padding-right: 36px; } .r-end.sum .sugg-section { width: 280px; padding-left: 36px; } }
 .sugg-section { width: 340px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; border-left: 1.5px solid #E8E6E0; padding-left: 48px; }
@@ -1953,8 +1953,9 @@ function pageSummary(c, caseIdx) {
   var art = (window.SUMMARY_ART || {})[SUMMARY_KIND[c.title]];
   return '<div class="page r-end sum"><div class="page-in">' +
     '<div class="end-center">' +
-    '<div class="p-h sum-h">Summary</div>' +
-    (art ? '<div class="sum-art">' + art.svg + '</div><p class="sum-cap">' + art.cap + '</p>' : '<p class="p-b">' + c.teaser + '</p>') +
+    '<div class="p-meta">Summary</div>' +
+    '<div class="p-h">' + c.teaser + '</div>' +
+    (art ? '<div class="sum-art">' + art.svg + '</div><p class="shot-cap sum-cap">' + art.cap + '</p>' : '') +
     '<div class="endcta"><a class="btn" href="mailto:hello@chunghan.work">Email Chung-Han</a>' +
     '<button class="btn soft" data-close>Back to work</button></div>' +
     '</div>' +
