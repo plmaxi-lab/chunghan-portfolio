@@ -261,6 +261,7 @@ body.has-detail .tools { left: calc(var(--d-left) + var(--detail) + 16px); }
 }
 @media (prefers-reduced-motion: reduce) { .hot .n::before { animation: none; } * { transition: none !important; } }
 </style>
+<script src="/site/clarity.js"></script>
 </head>
 <body>
 <header class="top">
@@ -606,6 +607,7 @@ body.has-detail .tools { left: calc(var(--d-left) + var(--detail) + 16px); }
   // the panel is the short brief (problem, approach, outcome). The case study opens on its overview: the real screenshot, role and timeline.
   function openItem(key) {
     const it = ITEMS[key]; active = key; mark(key); hideHint();
+    window.ctTrack && ctTrack('project_open', { project: key });   // Clarity (live site only)
     const tags = `<span class="where">${esc(it.where)}</span>${it.method ? `<span class="${it.method === 'AI' ? 'ai' : ''}">${esc(it.method)}</span>` : ''}`;
     const list = (a) => a.map((t) => `<li><span class="dot"></span><span>${t}</span></li>`).join('');
     const more = it.link ? `<a class="d-case" href="${it.link}" target="_blank" rel="noopener"><span><b>Full write-up</b><small>The build story, on Substack</small></span><em>Read ↗</em></a>`
@@ -634,6 +636,7 @@ body.has-detail .tools { left: calc(var(--d-left) + var(--detail) + 16px); }
   let readerFrame = null;
   function readCase(key) {
     if (readerFrame) return;
+    window.ctTrack && ctTrack('case_study_open', { case_study: key });
     readerFrame = document.createElement('iframe'); readerFrame.className = 'reader-frame'; readerFrame.title = 'Case study';
     readerFrame.src = '/reader.html?case=' + CASE[key];
     readerFrame.onload = () => { readerFrame.classList.add('in'); readerFrame.focus(); };

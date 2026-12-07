@@ -616,6 +616,7 @@ html.chat-open .fab { display: none !important; }
 @keyframes chatSheet { from { transform: translateY(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dog-bubble, .dog-ring, .chat { animation: none !important; } }
 </style>
+<script src="/site/clarity.js"></script>
 </head>
 <body>
 <div class="site">
@@ -2014,7 +2015,7 @@ function goStep(i) {
   track.style.transform = "translateX(-" + (idx * 100) + "%)";
   [...dots.children].forEach((d, n) => d.classList.toggle("on", idx > 0 && n <= Math.min(idx - 1, STEPS - 1)));
   prevBtn.style.visibility = idx === 0 ? "hidden" : "visible";
-  if (idx >= TOTAL - 1) { nextBtn.style.visibility = "hidden"; count.textContent = ""; }
+  if (idx >= TOTAL - 1) { nextBtn.style.visibility = "hidden"; count.textContent = ""; window.ctTrack && ctTrack('case_summary_reached', { summary_reached: rTitle.textContent.split('  ·  ')[0] }); }
   else if (idx === 0) { nextBtn.style.visibility = "visible"; nextBtn.innerHTML = "Start &rarr;"; count.textContent = ""; }
   else {
     nextBtn.style.visibility = "visible";

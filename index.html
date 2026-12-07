@@ -607,6 +607,7 @@ html.chat-open .fab { display: none !important; }
 @keyframes chatSheet { from { transform: translateY(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dog-bubble, .dog-ring, .chat { animation: none !important; } }
 </style>
+<script src="/site/clarity.js"></script>
 </head>
 <body>
 <div class="site">
@@ -2054,6 +2055,7 @@ document.addEventListener("keydown", e => {
     pendingCase = caseIndex == null ? null : caseIndex;
     opener = document.activeElement;
     modal.hidden = false;
+    window.ctTrack && ctTrack('password_modal_open');
     site.inert = true;
     input.value = '';
     input.focus();
@@ -2079,6 +2081,7 @@ document.addEventListener("keydown", e => {
     setTimeout(function () { walk.classList.add('off'); }, 350);
     setTimeout(function () { modal.classList.add('fading'); }, 1000);
     try { sessionStorage.setItem('auth', '1'); } catch (e) {}
+    window.ctTrack && ctTrack('unlocked', { unlocked: 'yes', unlock_via: 'modal' });
     setTimeout(function () { go(pendingCase); }, 1300);
   }
 
@@ -2095,6 +2098,7 @@ document.addEventListener("keydown", e => {
   // Typed the password into the Cha Cha chat instead of the modal: unlock without the modal
   function unlockNow() {
     try { sessionStorage.setItem('auth', '1'); } catch (e) {}
+    window.ctTrack && ctTrack('unlocked', { unlocked: 'yes', unlock_via: 'chat' });
     go(null);
   }
   // back from the Work page (page restored from the back/forward cache): show the landing as it was, modal closed
