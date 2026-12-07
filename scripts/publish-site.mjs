@@ -3,7 +3,7 @@
 //   app.html      -> app.html   (Experience / Principles)
 //   reader.html   -> reader.html (case-study reader, opened over the homepage)
 //   scripts, styles and images it needs -> site/
-// site/clarity.js (Microsoft Clarity) is hand-written too and is added to every published page's <head>.
+// site/analytics.js (Microsoft Clarity + Google Analytics) is hand-written too and is added to every published page's <head>.
 // site/gate.js (sends visitors without the password back to the landing) is hand-written and NOT overwritten here.
 // Re-run after every prototype round:  node scripts/publish-site.mjs
 import fs from 'node:fs';
@@ -41,7 +41,7 @@ fs.writeFileSync(path.join(root, 'work.html'), home);
 let app = rewrite(fs.readFileSync(path.join(P, 'app.html'), 'utf8'));
 app = must(app, '<title>Studio prototype · Chung-Han Tsai</title>', `<title>Experience & principles · Chung-Han Tsai</title>\n${ICON}`);
 fs.writeFileSync(path.join(root, 'app.html'), app);
-const CLARITY = '<script src="/site/clarity.js"></script>\n</head>';
+const CLARITY = '<script src="/site/analytics.js"></script>\n</head>';
 for (const f of ['work.html', 'app.html']) { const p = path.join(root, f); fs.writeFileSync(p, must(fs.readFileSync(p, 'utf8'), '</head>', CLARITY)); }
 fs.writeFileSync(path.join(root, 'reader.html'), must(rewrite(fs.readFileSync(path.join(P, 'reader.html'), 'utf8')), '</head>', CLARITY));
 
