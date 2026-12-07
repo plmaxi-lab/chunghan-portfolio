@@ -1409,7 +1409,7 @@ requestAnimationFrame(f);})();
 <!-- ═══════════════════════════════════════════════════════════
      I-5 · PROJECT INDEX — 4 projects + 2 bonus links
 ════════════════════════════════════════════════════════════════ -->
-<section class="slide">
+<section class="slide" data-nav="catalog">
 <div class="body">
   <div class="idx-wrap">
 
@@ -1510,7 +1510,7 @@ requestAnimationFrame(f);})();
 <!-- ═══════════════════════════════════════════════════════════
      S5 · UDO COVER — project cover
 ════════════════════════════════════════════════════════════════ -->
-<section class="slide">
+<section class="slide" data-nav="udo">
 <div class="body">
   <div class="pc">
     <div class="pc-pills">
@@ -2097,7 +2097,7 @@ requestAnimationFrame(f);})();
 <!-- ═══════════════════════════════════════════════════════════
      S13 · TOPOLOGY COVER — project cover
 ════════════════════════════════════════════════════════════════ -->
-<section class="slide">
+<section class="slide" data-nav="onboarding">
 <div class="body">
   <div class="pc">
     <div class="pc-pills">
@@ -3247,7 +3247,7 @@ window.p21Step = function(dir){
 <!-- ═══════════════════════════════════════════════════════════
      S21 · HITL COVER — project cover (idx 25)
 ════════════════════════════════════════════════════════════════ -->
-<section class="slide">
+<section class="slide" data-nav="hitl">
 <div class="body">
   <div class="pc">
     <div class="pc-pills">
@@ -4430,7 +4430,7 @@ window.p21Step = function(dir){
 <!-- ═══════════════════════════════════════════════════════════
      S27 · UDA COVER — project cover (idx 28)
 ════════════════════════════════════════════════════════════════ -->
-<section class="slide">
+<section class="slide" data-nav="uda">
 <div class="body">
   <div class="pc">
     <div class="pc-pills">
@@ -5439,7 +5439,7 @@ function incReset(){
 <!-- ═══════════════════════════════════════════════════════════
      LEAD 01 · Leadership Cover (dark, idx 47)
 ════════════════════════════════════════════════════════════════ -->
-<section class="slide dark">
+<section class="slide dark" data-nav="leadership">
 <div class="body">
   <div style="flex:1;display:flex;">
     <!-- Left: title -->
@@ -5759,7 +5759,7 @@ function incReset(){
 <!-- ═══════════════════════════════════════════════════════════
      TEAPPO 01 · Cover (dark, idx 53)
 ════════════════════════════════════════════════════════════════ -->
-<section class="slide dark">
+<section class="slide dark" data-nav="teappo">
 <div class="body">
   <div style="flex:1;display:flex;">
     <!-- Left: text -->
@@ -5931,7 +5931,7 @@ function incReset(){
 <!-- ═══════════════════════════════════════════════════════════
      PMUX 00 · Title — project cover
 ════════════════════════════════════════════════════════════════ -->
-<section class="slide">
+<section class="slide" data-nav="pmux">
 <div class="body">
   <div class="pc">
     <div class="pc-pills">
@@ -6569,20 +6569,10 @@ function buildMode(m){
 }
 window.buildMode = buildMode;
 
-// Named navigation — same indices in both modes
+// Named navigation: finds the slide marked data-nav="<name>", so links stay right when slides are added or removed
 function goToSection(name){
-  const map = {
-    catalog:    7,
-    udo:        8,
-    onboarding: 17,
-    hitl:       28,
-    uda:        36,
-    leadership: 48,
-    teappo:     56,
-    pmux:       60,
-  };
-  const t = map[name];
-  if(t !== undefined) go(t);
+  const i = visibleSlides.findIndex(s => s.dataset.nav === name);
+  if(i >= 0) go(i);
 }
 window.goToSection = goToSection;
 
