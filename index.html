@@ -136,7 +136,7 @@ a { color: inherit; }
 .end-center .p-b { margin-left: 0; margin-right: 0; }
 .endcta { display: flex; gap: 12px; justify-content: flex-start; margin-top: 26px; }
 /* Summary page: the deck's closing Outcome animation + its one-line caption */
-.sum-h { margin-top: 0; }
+.p-h.sum-h { font-size: clamp(1rem, 2vw, 1.5rem); letter-spacing: -.025em; line-height: 1.2; margin-top: 6px; }   /* Summary title = the full-width step titles (e.g. UDA Step 04), not the big two-column one */
 .sum-art { margin-top: 18px; width: 100%; aspect-ratio: 1310 / 560; }
 .sum-art svg { display: block; width: 100%; height: 100%; }
 .sum-cap { margin-top: 10px; }
@@ -1939,7 +1939,7 @@ function pageSummary(c, caseIdx) {
   return '<div class="page r-end sum"><div class="page-in">' +
     '<div class="end-center">' +
     '<div class="p-meta">Summary</div>' +
-    '<div class="p-h">' + c.teaser + '</div>' +
+    '<div class="p-h sum-h">' + c.teaser + '</div>' +
     (art ? '<div class="sum-art">' + art.svg + '</div><p class="shot-cap sum-cap">' + art.cap + '</p>' : '') +
     '<div class="endcta"><a class="btn" href="mailto:hello@chunghan.work">Email Chung-Han</a>' +
     '<button class="btn soft" data-close>Back to work</button></div>' +
