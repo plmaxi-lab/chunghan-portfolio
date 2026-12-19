@@ -3084,6 +3084,148 @@ window.p21Step = function(dir){
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════
+     S19b · TDO STEP 06 — Remember our research (quote, bridge V2 → M2)
+════════════════════════════════════════════════════════════════ -->
+<section class="slide dark">
+<div class="body">
+  <div class="fl-wrap">
+    <div class="fl-h">Remember<br><span style="color:#6EE7B0;">our research.</span></div>
+    <div class="fl-rule" style="opacity:1;"></div>
+    <div style="font-size:clamp(1.2rem,2vw,1.75rem);font-weight:700;line-height:1.4;color:rgba(255,255,255,.55);max-width:1000px;">“I only know what my data looks like.<br>I want to hear what you’d recommend.”</div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     S19c · TDO STEP 06 — Research → M2 (intent + chat picks the right map)
+     Animated: data alone opens 8 possible setups; each chat answer rules
+     some out until one best fit becomes the map + onboarding plan.
+════════════════════════════════════════════════════════════════ -->
+<section class="slide">
+<style>
+.gm .u1{opacity:0;animation:gmu1 20s infinite;}
+.gm .a1{opacity:0;animation:gma1 20s infinite;}
+.gm .r1{opacity:0;animation:gmr1 20s infinite;}
+.gm .a2{opacity:0;animation:gma2 20s infinite;}
+.gm .r2{opacity:0;animation:gmr2 20s infinite;}
+.gm .a3{opacity:0;animation:gma3 20s infinite;}
+.gm .r3{opacity:0;animation:gmr3 20s infinite;}
+.gm .n8{opacity:0;animation:gmn8 20s infinite;}
+.gm .n4{opacity:0;animation:gmn4 20s infinite;}
+.gm .n2{opacity:0;animation:gmn2 20s infinite;}
+.gm .n1{opacity:0;animation:gmn1 20s infinite;}
+.gm .t1{opacity:0;animation:gmt1 20s infinite;}
+.gm .t2{opacity:0;animation:gmt2 20s infinite;}
+.gm .t3{opacity:0;animation:gmt3 20s infinite;}
+.gm .t4{opacity:0;animation:gmt4 20s infinite;}
+.gm .t5{opacity:0;animation:gmt5 20s infinite;}
+.gm .t6{opacity:0;animation:gmt6 20s infinite;}
+.gm .t7{opacity:0;animation:gmt7 20s infinite;}
+.gm .t8{opacity:0;animation:gmt8 20s infinite;}
+.gm .t1 rect.tf{animation:gmt1s 20s infinite,gmt1f 20s infinite;}
+.gm .rec{opacity:0;animation:gmrec 20s infinite;}
+.gm .plan{opacity:0;animation:gmplan 20s infinite;}
+.gm .rl{stroke-dasharray:320;animation:gmdraw 20s infinite;}
+.gm .ck1{opacity:0;animation:gmck1 20s infinite;}
+.gm .ck2{opacity:0;animation:gmck2 20s infinite;}
+.gm .ck3{opacity:0;animation:gmck3 20s infinite;}
+.gm .ln{fill:none;stroke-linecap:round;stroke-linejoin:round;}
+@media (prefers-reduced-motion:reduce){.gm *{animation:none!important}.gm .u1,.gm .a1,.gm .r1,.gm .a2,.gm .r2,.gm .a3,.gm .r3,.gm .n1,.gm .rec,.gm .plan,.gm .ck1,.gm .ck2,.gm .ck3{opacity:1}}
+@keyframes gmu1{0.00%{opacity:0}2.50%{opacity:0}5.42%{opacity:1}94.17%{opacity:1}97.50%{opacity:0}100.00%{opacity:0}}
+@keyframes gma1{0.00%{opacity:0}18.33%{opacity:0}21.25%{opacity:1}94.17%{opacity:1}97.50%{opacity:0}100.00%{opacity:0}}
+@keyframes gmr1{0.00%{opacity:0}25.00%{opacity:0}27.92%{opacity:1}94.17%{opacity:1}97.50%{opacity:0}100.00%{opacity:0}}
+@keyframes gma2{0.00%{opacity:0}31.67%{opacity:0}34.58%{opacity:1}94.17%{opacity:1}97.50%{opacity:0}100.00%{opacity:0}}
+@keyframes gmr2{0.00%{opacity:0}38.33%{opacity:0}41.25%{opacity:1}94.17%{opacity:1}97.50%{opacity:0}100.00%{opacity:0}}
+@keyframes gma3{0.00%{opacity:0}45.00%{opacity:0}47.92%{opacity:1}94.17%{opacity:1}97.50%{opacity:0}100.00%{opacity:0}}
+@keyframes gmr3{0.00%{opacity:0}51.67%{opacity:0}54.58%{opacity:1}94.17%{opacity:1}97.50%{opacity:0}100.00%{opacity:0}}
+@keyframes gmn8{0.00%{opacity:0}8.33%{opacity:0}10.83%{opacity:1}26.67%{opacity:1}29.17%{opacity:0}100.00%{opacity:0}}
+@keyframes gmn4{0.00%{opacity:0}27.50%{opacity:0}30.00%{opacity:1}40.00%{opacity:1}42.50%{opacity:0}100.00%{opacity:0}}
+@keyframes gmn2{0.00%{opacity:0}40.83%{opacity:0}43.33%{opacity:1}53.33%{opacity:1}55.83%{opacity:0}100.00%{opacity:0}}
+@keyframes gmn1{0.00%{opacity:0}54.17%{opacity:0}56.67%{opacity:1}94.17%{opacity:1}96.67%{opacity:0}100.00%{opacity:0}}
+@keyframes gmt1{0.00%{opacity:0}8.33%{opacity:0}10.83%{opacity:1}60.00%{opacity:1}63.33%{opacity:0}100.00%{opacity:0}}
+@keyframes gmt2{0.00%{opacity:0}9.00%{opacity:0}11.50%{opacity:1}53.33%{opacity:1}56.25%{opacity:0.14}60.00%{opacity:0.14}63.33%{opacity:0}100.00%{opacity:0}}
+@keyframes gmt3{0.00%{opacity:0}9.67%{opacity:0}12.17%{opacity:1}40.00%{opacity:1}42.92%{opacity:0.14}60.00%{opacity:0.14}63.33%{opacity:0}100.00%{opacity:0}}
+@keyframes gmt4{0.00%{opacity:0}10.33%{opacity:0}12.83%{opacity:1}40.00%{opacity:1}42.92%{opacity:0.14}60.00%{opacity:0.14}63.33%{opacity:0}100.00%{opacity:0}}
+@keyframes gmt5{0.00%{opacity:0}11.00%{opacity:0}13.50%{opacity:1}26.67%{opacity:1}29.58%{opacity:0.14}60.00%{opacity:0.14}63.33%{opacity:0}100.00%{opacity:0}}
+@keyframes gmt6{0.00%{opacity:0}11.67%{opacity:0}14.17%{opacity:1}26.67%{opacity:1}29.58%{opacity:0.14}60.00%{opacity:0.14}63.33%{opacity:0}100.00%{opacity:0}}
+@keyframes gmt7{0.00%{opacity:0}12.33%{opacity:0}14.83%{opacity:1}26.67%{opacity:1}29.58%{opacity:0.14}60.00%{opacity:0.14}63.33%{opacity:0}100.00%{opacity:0}}
+@keyframes gmt8{0.00%{opacity:0}13.00%{opacity:0}15.50%{opacity:1}26.67%{opacity:1}29.58%{opacity:0.14}60.00%{opacity:0.14}63.33%{opacity:0}100.00%{opacity:0}}
+@keyframes gmt1s{0.00%{stroke:#CFCBC0}53.33%{stroke:#CFCBC0}55.83%{stroke:#1A6B3C}100.00%{stroke:#1A6B3C}}
+@keyframes gmt1f{0.00%{fill:#FBFAF6}53.33%{fill:#FBFAF6}55.83%{fill:#EEF7F0}100.00%{fill:#EEF7F0}}
+@keyframes gmrec{0.00%{opacity:0}61.67%{opacity:0}64.58%{opacity:1}94.17%{opacity:1}97.50%{opacity:0}100.00%{opacity:0}}
+@keyframes gmplan{0.00%{opacity:0}68.33%{opacity:0}71.25%{opacity:1}94.17%{opacity:1}97.50%{opacity:0}100.00%{opacity:0}}
+@keyframes gmdraw{0.00%{stroke-dashoffset:320}64.17%{stroke-dashoffset:320}70.83%{stroke-dashoffset:0}100.00%{stroke-dashoffset:0}}
+@keyframes gmck1{0.00%{opacity:0}72.50%{opacity:0}74.58%{opacity:1}94.17%{opacity:1}97.50%{opacity:0}100.00%{opacity:0}}
+@keyframes gmck2{0.00%{opacity:0}75.83%{opacity:0}77.92%{opacity:1}94.17%{opacity:1}97.50%{opacity:0}100.00%{opacity:0}}
+@keyframes gmck3{0.00%{opacity:0}79.17%{opacity:0}81.25%{opacity:1}94.17%{opacity:1}97.50%{opacity:0}100.00%{opacity:0}}
+.gm-row{display:flex;flex-direction:column;gap:4px;}
+.gm-lbl{font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);}
+.gm-txt{font-size:.95rem;font-weight:700;color:var(--ink);line-height:1.4;}
+</style>
+<div class="body">
+  <div style="flex:1;display:flex;">
+    <div style="flex:0 0 31%;display:flex;flex-direction:column;justify-content:center;padding:52px 24px 52px 72px;gap:20px;">
+      <div class="kicker g">Step 06 · Our answer</div>
+      <h1 style="font-size:2.6rem;line-height:1.1;">Intent +<br>guided design.</h1>
+      <div style="font-size:1.05rem;font-weight:600;color:var(--sub);line-height:1.5;">Data alone has too many answers.<br>So we ask, step by step.</div>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;padding:24px 56px 24px 16px;min-width:0;">
+      <div class="oc-art anim" style="width:100%;"><svg class="gm" viewBox="0 0 1310 560" role="img" aria-label="Priya hands over her CloudTrail data. Eight possible setups appear. The assistant asks about her goal, timing and platform, and each answer rules setups out until one best fit is left. It becomes the recommended infrastructure map and an onboarding plan." font-family="Plus Jakarta Sans, system-ui, sans-serif"><rect x="20" y="20" width="520" height="520" rx="22" fill="#FBFAF6" stroke="#CFCBC0" stroke-width="3"/><circle cx="56" cy="64" r="14" fill="#EEF7F0" stroke="#9CC7A6" stroke-width="2"/><path class="ln" d="M56 55v18M47 64h18M50 58l12 12M62 58L50 70" stroke="#1A6B3C" stroke-width="2"/><text x="82" y="71" font-size="19" font-weight="700" letter-spacing="3" fill="#8A877E">AI ASSISTANT</text><g class="u1"><rect x="176" y="98" width="340" height="96" rx="16" fill="#EEF7F0" stroke="#1A6B3C" stroke-width="2"/><rect x="194" y="112" width="190" height="34" rx="8" fill="#FBFAF6" stroke="#9CC7A6" stroke-width="2"/><path class="ln" d="M206 120h12l6 6v14h-18z M218 120v6h6" stroke="#124D2B" stroke-width="2"/><text x="234" y="135" font-size="16" font-weight="700" fill="#124D2B">cloudtrail.json</text><text x="194" y="176" font-size="18" font-weight="700" fill="#124D2B">Here's my data. What do I set up?</text></g><g class="a1"><rect x="44" y="212" width="310" height="44" rx="14" fill="#EEEAE2"/><text x="64" y="240" font-size="18" font-weight="600" fill="#2B2B28">What's the goal for this data?</text></g><g class="r1"><rect x="316" y="268" width="200" height="38" rx="19" fill="#EEF7F0" stroke="#1A6B3C" stroke-width="2"/><text x="416.0" y="293" text-anchor="middle" font-size="17" font-weight="700" fill="#124D2B">Security detection</text></g><g class="a2"><rect x="44" y="320" width="276" height="44" rx="14" fill="#EEEAE2"/><text x="64" y="348" font-size="18" font-weight="600" fill="#2B2B28">Real-time alerts or batch?</text></g><g class="r2"><rect x="386" y="376" width="130" height="38" rx="19" fill="#EEF7F0" stroke="#1A6B3C" stroke-width="2"/><text x="451.0" y="401" text-anchor="middle" font-size="17" font-weight="700" fill="#124D2B">Real-time</text></g><g class="a3"><rect x="44" y="428" width="290" height="44" rx="14" fill="#EEEAE2"/><text x="64" y="456" font-size="18" font-weight="600" fill="#2B2B28">Splunk Cloud or Enterprise?</text></g><g class="r3"><rect x="356" y="484" width="160" height="38" rx="19" fill="#EEF7F0" stroke="#1A6B3C" stroke-width="2"/><text x="436.0" y="509" text-anchor="middle" font-size="17" font-weight="700" fill="#124D2B">Splunk Cloud</text></g><g font-size="19" font-weight="800" letter-spacing="3"><text class="n8" x="600" y="72" fill="#8A877E">8 POSSIBLE SETUPS</text><text class="n4" x="600" y="72" fill="#8A877E">4 POSSIBLE SETUPS</text><text class="n2" x="600" y="72" fill="#8A877E">2 POSSIBLE SETUPS</text><text class="n1" x="600" y="72" fill="#1A6B3C">1 BEST FIT</text></g><g class="t1" transform="translate(600 100)"><rect class="tf" width="156" height="158" rx="14" fill="#FBFAF6" stroke="#CFCBC0" stroke-width="2.5"/><path class="ln" d="M28 70 H128" stroke="#B0ADA4" stroke-width="3"/><circle cx="28" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><circle cx="128" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><text x="78" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#6C6A62">Firehose → HEC</text></g><g class="t2" transform="translate(772 100)"><rect class="tf" width="156" height="158" rx="14" fill="#FBFAF6" stroke="#CFCBC0" stroke-width="2.5"/><path class="ln" d="M28 70 C60 40 96 40 128 70" stroke="#B0ADA4" stroke-width="3"/><circle cx="28" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><circle cx="128" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><text x="78" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#6C6A62">S3 + SQS</text></g><g class="t3" transform="translate(944 100)"><rect class="tf" width="156" height="158" rx="14" fill="#FBFAF6" stroke="#CFCBC0" stroke-width="2.5"/><path class="ln" d="M28 70 C60 100 96 100 128 70" stroke="#B0ADA4" stroke-width="3"/><circle cx="28" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><circle cx="128" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><text x="78" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#6C6A62">Kinesis → HEC</text></g><g class="t4" transform="translate(1116 100)"><rect class="tf" width="156" height="158" rx="14" fill="#FBFAF6" stroke="#CFCBC0" stroke-width="2.5"/><path class="ln" d="M28 70 L78 46 L128 70" stroke="#B0ADA4" stroke-width="3"/><circle cx="28" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><circle cx="128" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><text x="78" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#6C6A62">Lambda push</text></g><g class="t5" transform="translate(600 276)"><rect class="tf" width="156" height="158" rx="14" fill="#FBFAF6" stroke="#CFCBC0" stroke-width="2.5"/><path class="ln" d="M28 70 L78 94 L128 70" stroke="#B0ADA4" stroke-width="3"/><circle cx="28" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><circle cx="128" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><text x="78" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#6C6A62">S3 batch</text></g><g class="t6" transform="translate(772 276)"><rect class="tf" width="156" height="158" rx="14" fill="#FBFAF6" stroke="#CFCBC0" stroke-width="2.5"/><path class="ln" d="M28 50 H128 M28 90 H128" stroke="#B0ADA4" stroke-width="3"/><circle cx="28" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><circle cx="128" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><text x="78" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#6C6A62">EventBridge</text></g><g class="t7" transform="translate(944 276)"><rect class="tf" width="156" height="158" rx="14" fill="#FBFAF6" stroke="#CFCBC0" stroke-width="2.5"/><path class="ln" d="M28 70 H78 V46 H128" stroke="#B0ADA4" stroke-width="3"/><circle cx="28" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><circle cx="128" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><text x="78" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#6C6A62">Add-on pull</text></g><g class="t8" transform="translate(1116 276)"><rect class="tf" width="156" height="158" rx="14" fill="#FBFAF6" stroke="#CFCBC0" stroke-width="2.5"/><path class="ln" d="M28 46 L128 94" stroke="#B0ADA4" stroke-width="3"/><circle cx="28" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><circle cx="128" cy="70" r="11" fill="#FBFAF6" stroke="#8A877E" stroke-width="2.5"/><text x="78" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#6C6A62">Forwarder</text></g><g class="rec"><rect x="600" y="100" width="672" height="210" rx="18" fill="#FBFAF6" stroke="#1A6B3C" stroke-width="3"/><rect x="624" y="122" width="196" height="32" rx="16" fill="#1A6B3C"/><text x="722" y="144" text-anchor="middle" font-size="15" font-weight="800" letter-spacing="2" fill="#FFFFFF">RECOMMENDED</text><text x="840" y="145" font-size="22" font-weight="800" fill="#2B2B28">Firehose → HEC</text><path class="ln rl" d="M690 236 H1200" stroke="#1A6B3C" stroke-width="4"/><circle cx="690" cy="236" r="28" fill="#EEF7F0" stroke="#1A6B3C" stroke-width="3"/><text x="690" y="288" text-anchor="middle" font-size="16" font-weight="700" fill="#6C6A62">AWS</text><circle cx="860" cy="236" r="28" fill="#EEF7F0" stroke="#1A6B3C" stroke-width="3"/><text x="860" y="288" text-anchor="middle" font-size="16" font-weight="700" fill="#6C6A62">Firehose</text><circle cx="1030" cy="236" r="28" fill="#EEF7F0" stroke="#1A6B3C" stroke-width="3"/><text x="1030" y="288" text-anchor="middle" font-size="16" font-weight="700" fill="#6C6A62">HEC</text><circle cx="1200" cy="236" r="28" fill="#EEF7F0" stroke="#1A6B3C" stroke-width="3"/><text x="1200" y="288" text-anchor="middle" font-size="16" font-weight="700" fill="#6C6A62">Splunk</text><path class="ln" d="M676 246h28a9 9 0 0 0 1-18 13 13 0 0 0-25-3 8 8 0 0 0-4 21z" stroke="#124D2B" stroke-width="2.4"/><path class="ln" d="M846 228h28M846 236h20M846 244h28" stroke="#124D2B" stroke-width="2.6"/><path class="ln" d="M1018 236h18m-6-7 7 7-7 7" stroke="#124D2B" stroke-width="2.6"/><ellipse cx="1200" cy="228" rx="12" ry="4" fill="none" stroke="#124D2B" stroke-width="2.4"/><path class="ln" d="M1188 228v16c0 2.3 5.4 4 12 4s12-1.7 12-4v-16" stroke="#124D2B" stroke-width="2.4"/></g><g class="plan"><rect x="600" y="330" width="672" height="196" rx="18" fill="#FBFAF6" stroke="#CFCBC0" stroke-width="3"/><text x="628" y="372" font-size="19" font-weight="700" letter-spacing="3" fill="#8A877E">ONBOARDING PLAN</text><circle cx="642" cy="412" r="14" fill="#FBFAF6" stroke="#1A6B3C" stroke-width="2"/><text x="642" y="417" text-anchor="middle" font-size="14" font-weight="800" fill="#124D2B">1</text><g class="ck1"><circle cx="642" cy="412" r="14" fill="#1A6B3C"/><path class="ln" d="M635 413l5 5 9-10" stroke="#FFFFFF" stroke-width="3"/></g><text x="670" y="418" font-size="17" font-weight="600" fill="#2B2B28">Create Firehose stream</text><circle cx="642" cy="452" r="14" fill="#FBFAF6" stroke="#1A6B3C" stroke-width="2"/><text x="642" y="457" text-anchor="middle" font-size="14" font-weight="800" fill="#124D2B">2</text><g class="ck2"><circle cx="642" cy="452" r="14" fill="#1A6B3C"/><path class="ln" d="M635 453l5 5 9-10" stroke="#FFFFFF" stroke-width="3"/></g><text x="670" y="458" font-size="17" font-weight="600" fill="#2B2B28">Turn on HEC token</text><circle cx="642" cy="492" r="14" fill="#FBFAF6" stroke="#1A6B3C" stroke-width="2"/><text x="642" y="497" text-anchor="middle" font-size="14" font-weight="800" fill="#124D2B">3</text><g class="ck3"><circle cx="642" cy="492" r="14" fill="#1A6B3C"/><path class="ln" d="M635 493l5 5 9-10" stroke="#FFFFFF" stroke-width="3"/></g><text x="670" y="498" font-size="17" font-weight="600" fill="#2B2B28">Map to CIM, verify detections</text></g></svg></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  // Manual control: the animation stops at each step; → plays to the next stop, ← goes back one.
+  const slide=document.currentScript.closest('section');
+  const svg=slide.querySelector('svg.gm');
+  const stops=[3300,6000,8600,11300,16500];
+  let k=0;
+  const anims=()=>svg.getAnimations({subtree:true});
+  function seek(t){anims().forEach(a=>{a.currentTime=t;a.pause();});}
+  (function tick(){
+    const as=anims();
+    if(as.length){
+      const a0=as[0],t=a0.currentTime||0,run=a0.playState==='running';
+      if(run&&t<300&&k!==0)k=0;
+      if(run&&t>=stops[k])seek(stops[k]);
+    }
+    requestAnimationFrame(tick);
+  })();
+  window.isGmSlide=el=>el===slide;
+  window.gmStep=dir=>{
+    const as=anims(); if(!as.length) return false;
+    if(dir>0){ if(k>=stops.length-1) return false; k++; as.forEach(a=>a.play()); return true; }
+    if(k<=0) return false; k--; seek(stops[k]); return true;
+  };
+  svg.style.cursor='pointer';
+  svg.addEventListener('click',()=>window.gmStep(1));
+})();
+</script>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     S19d · TDO STEP 07 — M2 Deliverable, end to end (dark, real interface demo)
+════════════════════════════════════════════════════════════════ -->
+<section class="slide dark">
+<div class="body">
+  <div style="flex:1;display:flex;">
+    <div style="flex:0 0 38%;display:flex;flex-direction:column;justify-content:center;padding:52px 36px 52px 72px;gap:28px;">
+      <div>
+        <div class="kicker" style="color:rgba(255,255,255,.35);margin-bottom:12px;">Step 07 · M2 Deliverable</div>
+        <h1 style="color:#fff;font-size:3rem;line-height:1.1;">Guided by chat.</h1>
+        <div style="font-size:1.1rem;font-weight:600;color:rgba(255,255,255,.6);line-height:1.5;margin-top:16px;">An embedded wizard with a chatbot, so each guided step feels natural.</div>
+      </div>
+      </div>
+    <div style="flex:1;position:relative;overflow:hidden;background:#0a0a0a;border-left:1px solid rgba(255,255,255,.08);">
+      <img class="gif-media" data-gif="assets/ai/demo_m2_full.gif" data-poster="assets/ai/demo_m2_full-poster.png" src="assets/ai/demo_m2_full-poster.png" alt="Guided Onboarding M2 end to end: the user picks Custom instead of a template, answers the assistant's intent questions, accepts the ranked topology, then sees the topology map with a guide panel and its task list" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);max-width:calc(100% - 24px);max-height:calc(100% - 24px);object-fit:contain;">
+      <button class="gif-play-btn" onclick="gifPlay(this)" aria-label="Play demo"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" style="margin-left:3px;"><path d="M8 5v14l11-7z"/></svg></button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
      S20 · TDO — Outcome + Key Learning (idx 25)
 ════════════════════════════════════════════════════════════════ -->
 <section class="slide">
@@ -6317,7 +6459,7 @@ function pmuxShowScreen(which){
 <!-- ═══════════════════════════════════════════════════════════
      THANK YOU — Final slide
 ════════════════════════════════════════════════════════════════ -->
-<section class="slide" style="background:#FAF8F3;">
+<section class="slide" data-nav="end" style="background:#FAF8F3;">
 <div class="body" style="padding:0;">
   <div style="flex:1;display:flex;align-items:stretch;">
 
@@ -6529,17 +6671,11 @@ const nextBtn = document.getElementById('nextBtn');
 const endBtn  = document.getElementById('endBtn');
 
 function sectionLabel(i){
+  // Uses the data-nav marker on each section's cover, so labels stay right when slides are added
+  const names={catalog:'Catalog',udo:'Unified Data Observability',onboarding:'Guided Onboarding',hitl:'Human-in-the-loop AI',uda:'Unified Data Acquisition',leadership:'Leadership',teappo:'Building with AI · Teappo',pmux:'Insight on First Load',end:'Portfolio'};
   if(i===0) return 'Portfolio';
-  if(i<7)   return 'Introduction';
-  if(i===7) return 'Catalog';
-  if(i<17)  return 'Unified Data Observability';
-  if(i<28)  return 'Guided Onboarding';
-  if(i<36)  return 'Human-in-the-loop AI';
-  if(i<48)  return 'Unified Data Acquisition';
-  if(i<56)  return 'Leadership';
-  if(i<60)  return 'Building with AI · Teappo';
-  if(i<68)  return 'Insight on First Load';
-  return 'Portfolio';
+  for(let k=i;k>=0;k--){ const n=visibleSlides[k] && visibleSlides[k].dataset.nav; if(n) return names[n]||'Portfolio'; }
+  return 'Introduction';
 }
 
 function rebuildDots(){
@@ -6741,6 +6877,10 @@ document.addEventListener('keydown',e=>{
   if(window.isP21Slide && window.isP21Slide(visibleSlides[idx])){
     if((e.key==='ArrowRight'||e.key==='ArrowDown') && window.p21Step(1))  return;
     if((e.key==='ArrowLeft'||e.key==='ArrowUp')    && window.p21Step(-1)) return;
+  }
+  if(window.isGmSlide && window.isGmSlide(visibleSlides[idx])){
+    if((e.key==='ArrowRight'||e.key==='ArrowDown') && window.gmStep(1))  return;
+    if((e.key==='ArrowLeft'||e.key==='ArrowUp')    && window.gmStep(-1)) return;
   }
   if(window.isFlipSlide && window.isFlipSlide(visibleSlides[idx])){
     if((e.key==='ArrowRight'||e.key==='ArrowDown') && window.flipStep(1))  return;
